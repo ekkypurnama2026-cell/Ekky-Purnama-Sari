@@ -1,0 +1,14 @@
+== file lines ==
+31 data/dataset_synthetic.csv
+== record rows ==
+30
+== unique IDs ==
+30
+== SYNTHETIC seed42 rows ==
+30
+== negative numeric fields ==
+0
+== header ==
+id,nama,wilayah,pendapatan_per_kapita,tanggungan,kondisi_rumah,aset,bantuan_sosial,ipk,prestasi,kontribusi,generasi_pertama,belum_pernah_beasiswa,data_origin,seed
+== first data row ==
+1,Calon-01,REGION_04,500000,0,TIDAK_LAYAK_DARURAT,TIDAK_ADA,MENERIMA,4.00,NASIONAL_INTERNASIONAL,TINGGI,YA,BELUM_PERNAH,SYNTHETIC,42

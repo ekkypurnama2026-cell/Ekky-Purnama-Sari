@@ -1,0 +1,291 @@
+# PROGRESS — K01 Pengelolaan Data Penerima Beasiswa
+
+> **Terakhir diperbarui:** Tahap 04
+> **Status keseluruhan:** Tahap 01–04 selesai; tahap 05–12 belum dimulai.
+> **Model/provider:** Big Pickle via OpenCode (hanya).
+> **Status publikasi:** `PUBLISH_BLOCKED` — belum ada persetujuan eksplisit dan belum diminta.
+> **Catatan sumber:** Tidak ada workbook data dictionary terpisah di workspace; spesifikasi K01 dari Prompt 01 dipakai sebagai sumber.
+
+## Ringkasan 12 Tahap
+
+| Tahap | Judul | Status | Bukti ringkas |
+|---:|---|---|---|
+| 01 | Analisis kebutuhan dan spesifikasi | **PASS** | `PROJECT_SPEC.md`, `AGENTS.md`, `PROGRESS.md` dibuat; tanpa source code. |
+| 02 | Desain IPO, flowchart, kompleksitas | **PASS** | `docs/design.md` dibuat: IPO, pseudocode, struktur data, 6 flowchart Mermaid, kompleksitas; tanpa source code. |
+| 03 | Generator 30 data sintetis C++17 | **PASS** | `tools/generate_data.cpp`, `data/dataset_synthetic.csv`, `docs/data_dictionary.md`; build + 30 record + reproducible lolos. |
+| 04 | Pointer, linked list, CRUD | **PASS** | `src/candidate.h`, `src/linked_list.*`, `src/csv_loader.*`, `tools/test_linked_list.cpp`, fixture, `docs/linked_list.md`; build + 79 test + ASan/UBSan lolos. |
+| 05 | Sorting, searching, call stack | NOT STARTED | — |
+| 06 | Implementasi formula M1 (Ekonomi/E) | NOT STARTED | — |
+| 07 | Implementasi formula M2 (Prestasi/P dan Pemerataan/R) | NOT STARTED | — |
+| 08 | Integrasi M1/M2, skor akhir, menu | NOT STARTED | — |
+| 09 | Stack, riwayat, file handling | NOT STARTED | — |
+| 10 | Pengujian fungsional dan algoritma | NOT STARTED | — |
+| 11 | Validasi, statistik, sensitivitas | NOT STARTED | — |
+| 12 | Dokumentasi, demo, audit final | NOT STARTED | — |
+
+---
+
+## Tahap 01 — Analisis Kebutuhan dan Spesifikasi
+
+**Status:** PASS (untuk lingkup tahap 01)
+**Tanggal:** Tahap 01
+
+### Pekerjaan yang dilakukan
+- Membaca `00_README (3).md` sampai selesai dan mematuhi batasannya.
+- Membaca `01_analisis_spesifikasi (1).md` dan mengekstrak spesifikasi K01.
+- Memeriksa workspace: hanya tersedia 13 file prompt Markdown; **tidak ada** workbook data dictionary atau dokumen pembagian kelompok terpisah.
+- Membuat `PROJECT_SPEC.md` (masalah, tujuan, aktor, ruang lingkup, fitur/non-fitur, FR/NFR, IPO, status data, pemetaan enam materi RPS, asumsi, risiko, batasan, acceptance criteria).
+- Membuat `AGENTS.md` (aturan kerja OpenCode).
+- Tidak menulis source code fitur (sesuai batasan tahap 01).
+
+### File dibuat
+- `PROJECT_SPEC.md`
+- `AGENTS.md`
+- `PROGRESS.md`
+
+### Perintah yang dijalankan
+```bash
+ls -la
+git remote -v
+git status --short
+git log --oneline -10
+git ls-files
+```
+Tidak ada perintah build/test karena tahap ini belum menghasilkan source code.
+
+### Hasil aktual
+- `git status --short` sebelum pekerjaan: bersih (tidak ada perubahan).
+- Remote: `origin https://github.com/ekkypurnama2026-cell/Ekky-Purnama-Sari`.
+- Build/test C++: **NOT RUN** (belum ada source code pada tahap 01).
+- Bobot diverifikasi: E = 40+15+20+15+10 = 100%; P = 40+40+20 = 100%; R = 40+30+30 = 100%.
+
+### Masalah / asumsi terbuka (perlu keputusan dosen sebelum implementasi)
+1. Metode skor pendapatan: rubrik pita eksplisit vs min–maks COST (usulan: rubrik pita eksplisit).
+2. Label modul ganda "M2" pada spesifikasi (Prestasi dan Pemerataan) — usulan: E/P/R tiga blok; R dikerjakan bersama P pada tahap 07.
+3. Aturan tie kuantil wilayah (usulan deterministik di `PROJECT_SPEC.md` Bagian 15).
+4. Batas pita pendapatan (interpretasi setengah terbuka).
+5. Toleransi floating point untuk tie-break.
+
+### Acceptance criteria tahap 01
+- [x] `PROJECT_SPEC.md` lengkap sesuai daftar tugas.
+- [x] Indikator/satuan/bobot/arah/rubrik disalin tanpa mengubah bobot.
+- [x] Tabel pemetaan enam materi RPS tersedia.
+- [x] Status record terdefinisi; hanya VALID dihitung/diranking.
+- [x] `AGENTS.md` dan `PROGRESS.md` (12 tahap) dibuat.
+- [x] Tidak ada source code fitur pada tahap 01.
+- [ ] Persetujuan asumsi terbuka — menunggu keputusan dosen.
+
+### Langkah berikutnya
+- Menunggu instruksi eksplisit pengguna untuk Tahap 02 (`02_desain_ipo_flowchart (1).md`). Jangan lanjut otomatis.
+
+---
+
+## Tahap 02 — Desain IPO, Flowchart, dan Kompleksitas
+
+**Status:** PASS (untuk lingkup tahap 02)
+**Tanggal:** Tahap 02
+
+### Pekerjaan yang dilakukan
+- Membaca `02_desain_ipo_flowchart (1).md`, `PROJECT_SPEC.md`, dan `AGENTS.md`.
+- Membuat `docs/design.md` berisi:
+  - IPO keseluruhan dan IPO per blok E/P/R (M1-Ekonomi, M2-Prestasi, M2-Pemerataan).
+  - Metode konversi per indikator dan bobot tetap.
+  - Rancangan struktur `Candidate`, `Node`, `LinkedList`, `HistoryEntry`, `Stack`, dan `Dataset`.
+  - Penjelasan pointer, invariant linked list, menu aplikasi, validasi, error handling, dan aturan ranking.
+  - Pseudocode untuk alur utama, load CSV transactional, klasifikasi status, hitung skor, Selection Sort, Linear Search, linked list, Stack LIFO, dan save CSV.
+  - Enam flowchart Mermaid: alur utama, input/validasi, hitung skor, sorting/ranking, searching, dan penyimpanan/pemuatan.
+  - Analisis kompleksitas Selection Sort `O(n²)`, Linear Search `O(n)`, traversal `O(n)`, Stack `O(1)`, dan operasi lain.
+- Menyelaraskan asumsi tie kuantil wilayah di `PROJECT_SPEC.md` dengan aturan final pada desain (pengelompokan tingkat frekuensi; frekuensi sama → skor sama).
+- Tidak menulis source code aplikasi (sesuai batasan tahap 02).
+
+### File dibuat/diubah
+- Dibuat: `docs/design.md`
+- Diubah: `PROJECT_SPEC.md` (asumsi #4 tie kuantil wilayah diselaraskan)
+- Diubah: `PROGRESS.md` (status tahap 02)
+
+### Perintah yang dijalankan
+```bash
+mkdir -p docs
+ls -la docs
+grep -n "Tie kuantil wilayah" PROJECT_SPEC.md
+```
+Tidak ada perintah build/test karena tahap ini belum menghasilkan source code.
+
+### Hasil aktual
+- `docs/design.md` tersedia dengan 6 blok Mermaid (alur utama, input/validasi, hitung skor, sorting/ranking, searching, penyimpanan/pemuatan).
+- Struktur data dan kompleksitas terdokumentasi.
+- Build/test C++: **NOT RUN** (belum ada source code pada tahap 02).
+- Tidak ada file source aplikasi yang dibuat pada tahap ini.
+
+### Masalah / asumsi terbuka (perlu keputusan dosen sebelum implementasi)
+1. Metode skor pendapatan: rubrik pita eksplisit vs min–maks COST (desain baseline: rubrik pita eksplisit).
+2. Label modul ganda "M2" pada spesifikasi — desain memakai tiga blok E/P/R; R dikerjakan bersama P pada tahap 07.
+3. Batas pita pendapatan (interpretasi setengah terbuka).
+4. Toleransi floating point tie-break `1e-9` (usulan desain).
+5. Aturan tie wilayah final telah didokumentasikan; tetap perlu persetujuan sebelum simulasi.
+
+### Acceptance criteria tahap 02
+- [x] `docs/design.md` memuat IPO keseluruhan dan IPO per blok E/P/R.
+- [x] Pseudocode tersedia untuk alur utama, validasi, skor, ranking, searching, linked list, stack, save/load.
+- [x] Struktur `Candidate`, `Node`, linked list, stack, dan dataset ditetapkan; pointer dijelaskan.
+- [x] Menu aplikasi, validasi, error handling, dan aturan ranking ditetapkan.
+- [x] Enam flowchart Mermaid tersedia dan menggunakan sintaks `flowchart TD`.
+- [x] Kompleksitas dianalisis dengan benar.
+- [x] Tidak ada source code aplikasi pada tahap 02.
+- [ ] Persetujuan asumsi terbuka — menunggu keputusan dosen.
+
+### Langkah berikutnya
+- Menunggu instruksi eksplisit pengguna untuk Tahap 03 (`03_generator_30_data_cpp17 (1).md`). Jangan lanjut otomatis.
+
+---
+
+## Tahap 03 — Generator 30 Data Sintetis C++17
+
+**Status:** PASS (untuk lingkup tahap 03)
+**Tanggal:** Tahap 03
+
+### Pekerjaan yang dilakukan
+- Membaca `03_generator_30_data_cpp17 (1).md`, `PROJECT_SPEC.md`, `docs/design.md`, dan `AGENTS.md`.
+- Membuat `tools/generate_data.cpp` (C++17, `std::mt19937`, seed default 42) yang menghasilkan tepat 30 record sintetis.
+- Menghasilkan `data/dataset_synthetic.csv` dengan header 15 kolom, `data_origin=SYNTHETIC`, dan `seed=42` per record.
+- Membuat `docs/data_dictionary.md` berisi definisi kolom, satuan, rentang, distribusi aktual, hubungan antarvariabel, asumsi, keterbatasan, dan bukti validasi.
+- Menyimpan log ringkas: `docs/stage03_build.log`, `docs/stage03_generator_run.log`, `docs/stage03_validation.log`, `docs/stage03_reproducibility.log`, `docs/stage03_distribution.log`.
+- Tidak menulis source code aplikasi utama (CRUD/formula/menu); tahap ini hanya generator data.
+
+### File dibuat/diubah
+- Dibuat: `tools/generate_data.cpp`
+- Dibuat: `data/dataset_synthetic.csv`
+- Dibuat: `docs/data_dictionary.md`
+- Dibuat: `docs/stage03_*.log`
+- Diubah: `PROGRESS.md`
+- Build artifact lokal: `generate_data` (binary, belum di-commit)
+
+### Perintah yang dijalankan
+```bash
+mkdir -p tools data docs
+g++ -std=c++17 -Wall -Wextra -pedantic tools/generate_data.cpp -o generate_data
+./generate_data
+wc -l data/dataset_synthetic.csv
+grep -cE '^[0-9]+,Calon-' data/dataset_synthetic.csv
+cut -d, -f1 data/dataset_synthetic.csv | grep -E '^[0-9]+$' | sort -u | wc -l
+grep -c ',SYNTHETIC,42$' data/dataset_synthetic.csv
+grep -cE ',-' data/dataset_synthetic.csv
+cp data/dataset_synthetic.csv /tmp/dataset_run1.csv
+./generate_data
+cmp -s /tmp/dataset_run1.csv data/dataset_synthetic.csv
+```
+
+### Hasil aktual
+- Compile: **PASS** (`COMPILE_EXIT=0`, tanpa warning/error dengan `-Wall -Wextra -pedantic`).
+- Run generator: **PASS** (`RUN_EXIT=0`, `Validation: PASS`).
+- Baris file: **31** (1 header + 30 record).
+- Record: **30**; ID unik: **30**.
+- Metadata `SYNTHETIC,42`: **30** baris.
+- Nilai negatif: **0**.
+- Region counts: `REGION_01=9`, `REGION_02=7`, `REGION_03=5`, `REGION_04=4`, `REGION_05=3`, `REGION_06=2`.
+- Income bands: `<=500000=3`, `500001-1000000=8`, `1000001-1500000=8`, `1500001-2500000=7`, `2500001-4000000=3`, `>4000000=1`.
+- Reproducibility: **PASS** (`REPRODUCIBLE_EXIT=0`, dua run identik).
+- Pasangan tie ID 11/12: indikator identik (disengaja untuk uji tie-break).
+
+### Masalah yang ditemukan dan diperbaiki
+- Pemeriksaan file output awal memakai `std::ofstream`, sehingga file ter-truncate setelah ditulis dan verifikasi pertama melihat 0 baris. Diperbaiki dengan `writeCsv` mengembalikan status tulis dan pengecekan melalui aliran output; build/run/verifikasi diulang dan **PASS**.
+
+### Masalah / asumsi terbuka
+1. Dataset utama berisi 30 record `VALID`; fixture `DATA_INCOMPLETE`/`INVALID` terpisah belum dibuat (direncanakan pada tahap pengujian).
+2. Metode skor pendapatan, label modul ganda "M2", batas pita pendapatan, tie wilayah, dan toleransi floating point masih menunggu persetujuan dosen (lihat `PROJECT_SPEC.md`).
+3. Binary `generate_data` adalah artefak build lokal; jangan di-commit tanpa keputusan.
+
+### Acceptance criteria tahap 03
+- [x] `tools/generate_data.cpp` dibuat dengan C++17 dan standard library.
+- [x] Tepat 30 record sintetis, ID unik, seed default 42.
+- [x] Distribusi bervariasi dan hubungan antarvariabel dibangun secara skenario.
+- [x] Nilai valid, tanpa negatif, tanpa duplikasi ID, tanpa pembagian nol.
+- [x] Variasi batas/kategori/tie tersedia.
+- [x] `data/dataset_synthetic.csv` memiliki header lengkap, `data_origin=SYNTHETIC`, `seed=42`.
+- [x] `docs/data_dictionary.md` dibuat.
+- [x] Kompilasi dan eksekusi dijalankan; tepat 30 record tervalidasi.
+- [x] Reproducibility diuji dengan dua run dan `cmp`.
+- [ ] Persetujuan asumsi terbuka — menunggu keputusan dosen.
+
+### Langkah berikutnya
+- Menunggu instruksi eksplisit pengguna untuk Tahap 04 (`04_pointer_linked_list_crud (1).md`). Jangan lanjut otomatis.
+
+---
+
+## Tahap 04 — Pointer, Linked List, dan CRUD
+
+**Status:** PASS (untuk lingkup tahap 04)
+**Tanggal:** Tahap 04
+
+### Pekerjaan yang dilakukan
+- Membaca `04_pointer_linked_list_crud (1).md` sampai selesai, `PROGRESS.md`, header dataset, dan bagian kategori pada `docs/data_dictionary.md`.
+- Mengimplementasikan `Candidate` dan `Status` di `src/candidate.h`.
+- Mengimplementasikan singly linked list manual dengan `Node { Candidate data; Node* next; }`, `head_`, dan `count_` di `src/linked_list.h` dan `src/linked_list.cpp`.
+- Menyediakan insert, insertAt, traverse/display, findById, idExists, updateById, removeById (head/tengah/tail), count, empty, clear, destructor, serta move constructor/assignment.
+- Menonaktifkan copy constructor/assignment untuk mencegah double free; node milik list hanya dihapus oleh pemiliknya.
+- Mengimplementasikan `loadCandidatesFromCsv` transaksional di `src/csv_loader.*`: seluruh baris divalidasi dulu, list sementara dibangun, lalu dipindahkan ke target hanya jika semua baris berhasil.
+- Menambahkan validasi header, jumlah field, ID positif/unik, nama/wilayah, pendapatan/tanggungan, IPK finite `0..4`, kategori, `data_origin=SYNTHETIC`, dan seed.
+- Membuat fixture `data/fixtures/malformed_row.csv` (gagal di baris 4) dan `data/fixtures/duplicate_id.csv` (ID duplikat di baris 3).
+- Membuat test driver manual `tools/test_linked_list.cpp` untuk list kosong, satu node, banyak node, insert awal/tengah/akhir, ID duplikat, ID tidak ditemukan, update, delete semua posisi, clear, move, load 30 record, malformed transaksional, duplicate-ID transaksional, dan file tidak ditemukan.
+- Membuat `docs/linked_list.md` berisi konsep pointer/alamat, invariant, traversal, kasus delete, kompleksitas, validasi loader, dan bukti pengujian.
+- Tidak menulis menu aplikasi, formula skor, sorting/ranking aplikasi, atau Stack; bagian itu belum masuk lingkup tahap 04.
+
+### File dibuat/diubah
+- Dibuat: `src/candidate.h`
+- Dibuat: `src/linked_list.h`
+- Dibuat: `src/linked_list.cpp`
+- Dibuat: `src/csv_loader.h`
+- Dibuat: `src/csv_loader.cpp`
+- Dibuat: `tools/test_linked_list.cpp`
+- Dibuat: `data/fixtures/malformed_row.csv`
+- Dibuat: `data/fixtures/duplicate_id.csv`
+- Dibuat: `docs/linked_list.md`
+- Dibuat: `docs/stage04_build.log`
+- Dibuat: `docs/stage04_test.log`
+- Dibuat: `docs/stage04_asan_build.log`
+- Dibuat: `docs/stage04_asan_test.log`
+- Diubah: `PROGRESS.md`
+- Build artifact lokal: `test_linked_list` dan `test_linked_list_asan` (binary, belum di-commit)
+
+### Perintah yang dijalankan
+```bash
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_linked_list.cpp -o test_linked_list
+./test_linked_list
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_linked_list.cpp -o test_linked_list_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_linked_list_asan
+```
+
+### Hasil aktual
+- Build normal: **PASS** (`BUILD_EXIT=0`, tanpa warning/error dengan `-Wall -Wextra -pedantic`).
+- Test normal: **PASS** (`TEST_EXIT=0`, `79 PASS, 0 FAIL`).
+- Build ASan/UBSan: **PASS** (`ASAN_BUILD_EXIT=0`).
+- Test ASan/UBSan + leak detection: **PASS** (`ASAN_TEST_EXIT=0`, `79 PASS, 0 FAIL`; tidak ada laporan leak, dangling pointer, double free, atau undefined behavior).
+- Load dataset utama: **PASS**; `recordsLoaded=30`, `count=30`, ID 1 dan 30 ditemukan, ID 31 tidak ditemukan, status record `VALID`.
+- Malformed fixture: **PASS**; load gagal pada `errorLine=4`, target tetap berisi data lama, tidak ada record parsial.
+- Duplicate-ID fixture: **PASS**; load gagal pada `errorLine=3`, target tetap kosong.
+- File tidak ditemukan: **PASS**; load gagal tanpa mengubah target.
+
+### Masalah yang ditemukan dan diperbaiki
+- Run test pertama menghasilkan `TEST_EXIT=1` dengan `73 PASS, 6 FAIL`. Penyebab: test `insertAt` memakai ID 0, sedangkan implementasi memang menolak ID <= 0; test diperbaiki memakai ID 9 setelah ID 0 tetap diuji sebagai kasus ditolak.
+- Fixture duplikat awal menaruh ID duplikat di baris 4, bukan baris 3; fixture disesuaikan agar ID duplikat berada di baris 3. Setelah kedua perbaikan, test normal dan ASan/UBSan menjadi `79 PASS, 0 FAIL`.
+- Tidak ada kegagalan implementasi linked list/loader yang tersisa pada pengujian tahap ini.
+
+### Masalah / asumsi terbuka
+1. Parser CSV sederhana belum mendukung tanda kutip, koma di dalam field, atau escaped delimiter; dataset K01 tidak memakai format tersebut.
+2. Loader baru memvalidasi field dan kategori dasar; perhitungan skor indikator, status `DATA_INCOMPLETE`/`INVALID` lanjutan, dan ranking belum diimplementasikan.
+3. Asumsi metode skor pendapatan, label ganda "M2", batas pita pendapatan, tie wilayah, dan toleransi floating point masih menunggu persetujuan dosen.
+4. Binary `test_linked_list` dan `test_linked_list_asan` adalah artefak build lokal; jangan di-commit tanpa keputusan.
+
+### Acceptance criteria tahap 04
+- [x] `struct Candidate` dan `struct Node` tersedia sesuai field spesifikasi.
+- [x] Singly linked list manual memakai `head` dan `next`.
+- [x] Insert, traverse/display, cari node, update, delete awal/tengah/akhir, count, dan destructor/clear tersedia.
+- [x] Pointer memakai `nullptr` dan pemeriksaan sebelum dereference; ASan/UBSan tidak menemukan leak/double free/UB.
+- [x] CRUD memakai field tema K01.
+- [x] Load 30 record CSV dengan validasi; baris gagal melaporkan nomor baris dan tidak memasukkan record parsial.
+- [x] Test list kosong, satu node, banyak node, ID duplikat, ID tidak ditemukan, dan delete semua posisi.
+- [x] Dokumentasi pointer, alamat secara konseptual, traversal, dan kompleksitas tersedia di `docs/linked_list.md`.
+- [ ] Persetujuan asumsi terbuka — menunggu keputusan dosen.
+
+### Langkah berikutnya
+- Menunggu instruksi eksplisit pengguna untuk Tahap 05 (`05_sort_search_callstack (1).md`). Jangan lanjut otomatis.

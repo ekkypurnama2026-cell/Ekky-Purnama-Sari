@@ -1,0 +1,21 @@
+[call] mainMenu
+Dataset utama: 30 record, load PASS
+Data demo algoritma memakai skor eksplisit, bukan skor resmi dataset.
+[call] showRanking
+[call] buildRanking
+[return] buildRanking
+Peringkat | ID | Nama | Wilayah | E | P | R | S
+1 | 5 | Demo-5 | REGION_01 | 85.00 | 60.00 | 50.00 | 95.00
+2 | 2 | Demo-2 | REGION_02 | 80.00 | 60.00 | 50.00 | 95.00
+3 | 3 | Demo-3 | REGION_01 | 90.00 | 60.00 | 50.00 | 80.00
+4 | 1 | Demo-1 | REGION_01 | 70.00 | 60.00 | 50.00 | 80.00
+5 | 4 | Demo-4 | REGION_02 | 10.00 | 60.00 | 50.00 | 80.00
+6 | 6 | Demo-6 | REGION_02 | 100.00 | 60.00 | 50.00 | 70.00
+[return] showRanking
+[call] showSearch
+Cari ID 3: 1 hasil
+Cari REGION_02: 3 hasil
+Cari ID 99: 0 hasil
+[return] showSearch
+[return] mainMenu
+DEMO_EXIT=0

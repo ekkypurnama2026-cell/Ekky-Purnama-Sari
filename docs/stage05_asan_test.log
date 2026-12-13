@@ -1,0 +1,37 @@
+[PASS] comparator: skor akhir lebih tinggi menang
+[PASS] comparator: skor akhir lebih rendah kalah
+[PASS] comparator: tie skor akhir, M1 lebih tinggi menang
+[PASS] comparator: tie skor dan M1, ID lebih kecil menang
+[PASS] comparator: ID lebih besar kalah
+[PASS] comparator: selisih <= epsilon dianggap tie skor
+[PASS] comparator: tie skor memakai M1
+[PASS] comparator: selisih > epsilon memakai skor akhir
+[PASS] sort: data kosong tidak berubah
+[PASS] sort: satu elemen tetap
+[PASS] sort: urutan terbalik menjadi menurun
+[PASS] sort: tie skor, M1, dan ID sesuai aturan
+[PASS] sort: seluruh record ikut bertukar
+[PASS] sort: hasil deterministik saat diulang
+[PASS] ranking: hanya VALID dan terurut
+[PASS] ranking: jumlah record VALID
+[PASS] ranking: tanpa VALID menghasilkan kosong
+[PASS] ranking: list kosong menghasilkan kosong
+[PASS] ranking dataset: load 30 record
+[PASS] ranking dataset: 30 record VALID
+[PASS] ranking dataset: skor default tie memakai ID menaik
+[PASS] ranking dataset: ID terbesar di akhir
+[PASS] search ID: target ditemukan satu
+[PASS] search ID: record yang ditemukan benar
+[PASS] search ID: target tidak ditemukan
+[PASS] search ID: target di head
+[PASS] search ID: target di tail
+[PASS] search wilayah: semua kecocokan
+[PASS] search wilayah: target tidak ditemukan
+[PASS] search ID: list kosong
+[PASS] search wilayah: list kosong
+[PASS] search dataset: ID 12 ditemukan
+[PASS] search dataset: ID 999 tidak ditemukan
+[PASS] search dataset: REGION_06 memiliki 2 record
+
+Ringkasan: 34 PASS, 0 FAIL
+ASAN_TEST_EXIT=0

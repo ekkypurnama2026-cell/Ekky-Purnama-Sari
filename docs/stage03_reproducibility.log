@@ -1,0 +1,12 @@
+REPRODUCIBLE_EXIT=0
+run2_summary:
+Generated records: 30
+Unique IDs: 30
+Seed: 42
+Output: data/dataset_synthetic.csv
+Region counts: REGION_01=9 REGION_02=7 REGION_03=5 REGION_04=4 REGION_05=3 REGION_06=2
+Income band counts: <=500000=3 500001-1000000=8 1000001-1500000=8 1500001-2500000=7 2500001-4000000=3 >4000000=1
+Tie pair: ID 11 dan ID 12 memiliki indikator identik
+Validation: PASS
+== post-rerun lines ==
+31 data/dataset_synthetic.csv
