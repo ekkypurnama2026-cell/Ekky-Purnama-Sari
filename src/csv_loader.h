@@ -11,4 +11,11 @@ struct LoadResult {
     std::string errorMessage;
 };
 
+struct SaveResult {
+    bool success = false;
+    int recordsSaved = 0;
+    std::string errorMessage;
+};
+
 bool loadCandidatesFromCsv(const std::string& path, LinkedList& target, LoadResult& result);
+bool saveCandidatesToCsv(const std::string& path, const LinkedList& source, SaveResult& result);

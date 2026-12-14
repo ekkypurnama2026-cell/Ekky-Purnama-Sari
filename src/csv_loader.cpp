@@ -27,19 +27,67 @@ std::string trim(const std::string& text) {
     return text.substr(begin, end - begin);
 }
 
-std::vector<std::string> splitCsvLine(const std::string& line) {
-    std::vector<std::string> fields;
+bool parseCsvLine(const std::string& line, std::vector<std::string>& fields, std::string& error) {
+    fields.clear();
     std::string field;
-    for (char ch : line) {
-        if (ch == ',') {
-            fields.push_back(trim(field));
-            field.clear();
+    bool inQuotes = false;
+    for (std::size_t i = 0; i < line.size(); ++i) {
+        const char ch = line[i];
+        if (inQuotes) {
+            if (ch == '"') {
+                if (i + 1 < line.size() && line[i + 1] == '"') {
+                    field.push_back('"');
+                    ++i;
+                } else {
+                    inQuotes = false;
+                }
+            } else {
+                field.push_back(ch);
+            }
         } else {
-            field.push_back(ch);
+            if (ch == ',') {
+                fields.push_back(trim(field));
+                field.clear();
+            } else if (ch == '"') {
+                if (!field.empty()) {
+                    error = "Kutip tidak valid";
+                    return false;
+                }
+                inQuotes = true;
+            } else {
+                field.push_back(ch);
+            }
         }
     }
+    if (inQuotes) {
+        error = "Kutip tidak ditutup";
+        return false;
+    }
     fields.push_back(trim(field));
-    return fields;
+    return true;
+}
+
+std::string escapeCsvField(const std::string& value) {
+    bool needsQuotes = false;
+    for (char ch : value) {
+        if (ch == ',' || ch == '"' || ch == '\n' || ch == '\r') {
+            needsQuotes = true;
+            break;
+        }
+    }
+    if (!needsQuotes) {
+        return value;
+    }
+    std::string escaped = "\"";
+    for (char ch : value) {
+        if (ch == '"') {
+            escaped += "\"\"";
+        } else {
+            escaped.push_back(ch);
+        }
+    }
+    escaped += "\"";
+    return escaped;
 }
 
 bool parseLongLong(const std::string& text, long long& value) {
@@ -114,6 +162,17 @@ bool fail(LoadResult& result, int line, const std::string& message) {
     return false;
 }
 
+std::string formatDouble(double value) {
+    std::string text = std::to_string(value);
+    while (text.size() > 1 && text.find('.') != std::string::npos && text.back() == '0') {
+        text.pop_back();
+    }
+    if (!text.empty() && text.back() == '.') {
+        text.push_back('0');
+    }
+    return text;
+}
+
 }  // namespace
 
 bool loadCandidatesFromCsv(const std::string& path, LinkedList& target, LoadResult& result) {
@@ -160,7 +219,11 @@ bool loadCandidatesFromCsv(const std::string& path, LinkedList& target, LoadResu
             return fail(result, lineNumber, "Baris kosong");
         }
 
-        const std::vector<std::string> fields = splitCsvLine(line);
+        std::vector<std::string> fields;
+        std::string parseError;
+        if (!parseCsvLine(line, fields, parseError)) {
+            return fail(result, lineNumber, parseError);
+        }
         if (fields.size() != kFieldCount) {
             return fail(result, lineNumber,
                         "Jumlah field " + std::to_string(fields.size()) + ", seharusnya 15");
@@ -274,5 +337,54 @@ bool loadCandidatesFromCsv(const std::string& path, LinkedList& target, LoadResu
     result.recordsLoaded = static_cast<int>(parsed.size());
     result.errorLine = 0;
     result.errorMessage.clear();
+    return true;
+}
+
+bool saveCandidatesToCsv(const std::string& path, const LinkedList& source, SaveResult& result) {
+    result = SaveResult{};
+
+    std::ofstream output(path);
+    if (!output.is_open()) {
+        result.errorMessage = "File tidak dapat dibuka untuk ditulis: " + path;
+        return false;
+    }
+
+    output << kHeader << '\n';
+    if (!output.good()) {
+        result.errorMessage = "Gagal menulis header CSV";
+        return false;
+    }
+
+    for (const Node* node = source.head(); node != nullptr; node = node->next) {
+        const Candidate& c = node->data;
+        output << escapeCsvField(std::to_string(c.id)) << ','
+               << escapeCsvField(c.nama) << ','
+               << escapeCsvField(c.wilayah) << ','
+               << escapeCsvField(std::to_string(c.pendapatan_per_kapita)) << ','
+               << escapeCsvField(std::to_string(c.tanggungan)) << ','
+               << escapeCsvField(c.kondisi_rumah) << ','
+               << escapeCsvField(c.aset) << ','
+               << escapeCsvField(c.bantuan_sosial) << ','
+               << escapeCsvField(formatDouble(c.ipk)) << ','
+               << escapeCsvField(c.prestasi) << ','
+               << escapeCsvField(c.kontribusi) << ','
+               << escapeCsvField(c.generasi_pertama) << ','
+               << escapeCsvField(c.belum_pernah_beasiswa) << ','
+               << escapeCsvField(c.data_origin) << ','
+               << escapeCsvField(std::to_string(c.seed)) << '\n';
+        if (!output.good()) {
+            result.errorMessage = "Gagal menulis record CSV";
+            return false;
+        }
+        ++result.recordsSaved;
+    }
+
+    output.flush();
+    if (!output.good()) {
+        result.errorMessage = "Gagal menyelesaikan penulisan CSV";
+        return false;
+    }
+
+    result.success = true;
     return true;
 }

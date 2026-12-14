@@ -1,0 +1,74 @@
+[PASS] stack awal: isEmpty true
+[PASS] stack awal: isFull false
+[PASS] stack awal: size 0
+[PASS] pop stack kosong: gagal
+[PASS] peek stack kosong: gagal
+[PASS] push A
+[PASS] push B
+[PASS] push C
+[PASS] size setelah 3 push
+[PASS] stack tidak kosong
+[PASS] peek berhasil
+[PASS] peek melihat top tanpa hapus
+[PASS] size tetap setelah peek
+[PASS] pop 1
+[PASS] LIFO: pop 1 DELETE
+[PASS] pop 2
+[PASS] LIFO: pop 2 UPDATE
+[PASS] snapshot tetap utuh saat pop
+[PASS] pop 3
+[PASS] LIFO: pop 3 ADD
+[PASS] stack kosong setelah semua pop
+[PASS] pop setelah kosong gagal
+[PASS] push sampai kapasitas penuh
+[PASS] isFull true saat penuh
+[PASS] size == kapasitas
+[PASS] push saat penuh ditolak (overflow)
+[PASS] size tidak berubah setelah overflow
+[PASS] top tetap elemen terakhir sebelum overflow
+[PASS] clear mengosongkan stack
+[PASS] round-trip: load dataset 30 record
+[PASS] round-trip: save berhasil
+[PASS] round-trip: 30 record tersimpan
+[PASS] round-trip: load ulang berhasil
+[PASS] round-trip: isi record identik
+[PASS] round-trip: urutan ID identik
+[PASS] save list kosong: file dibuat
+[PASS] load file hanya header: ditolak (tanpa record)
+[PASS] load file hanya header: error line 2
+[PASS] save escaping: berhasil
+[PASS] load escaping: berhasil
+[PASS] load escaping: 1 record
+[PASS] load escaping: nama dengan koma/kutip utuh
+[PASS] save path invalid: gagal
+[PASS] save path invalid: pesan error ada
+[PASS] file tidak ada: gagal
+[PASS] file tidak ada: data aktif tidak berubah
+[PASS] file kosong: gagal
+[PASS] file kosong: error line 1
+[PASS] file kosong: data aktif tidak berubah
+[PASS] malformed: gagal
+[PASS] malformed: error line 4
+[PASS] malformed: data aktif tidak berubah
+[PASS] duplikat: gagal
+[PASS] duplikat: error line 3
+[PASS] duplikat: data aktif tidak berubah
+[PASS] field kurang: gagal
+[PASS] field kurang: error line 2
+[PASS] field kurang: data aktif tidak berubah
+[PASS] history: push ADD
+[PASS] history: push UPDATE
+[PASS] history: push DELETE
+[PASS] history: state sebelum undo
+[PASS] undo 1: pop aksi terakhir DELETE
+[PASS] undo 1: restore ID 1
+[PASS] undo 1: ID 1 kembali
+[PASS] undo 2: pop UPDATE
+[PASS] undo 2: restore data ID 2
+[PASS] undo 2: nama ID 2 kembali
+[PASS] undo 3: pop ADD
+[PASS] undo 3: hapus ID yang ditambah
+[PASS] undo 3: ID 3 tidak ada
+[PASS] history kosong setelah undo semua
+
+Ringkasan: 72 PASS, 0 FAIL

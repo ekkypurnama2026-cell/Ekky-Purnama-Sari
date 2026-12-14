@@ -1,7 +1,7 @@
 # PROGRESS — K01 Pengelolaan Data Penerima Beasiswa
 
-> **Terakhir diperbarui:** Tahap 04
-> **Status keseluruhan:** Tahap 01–04 selesai; tahap 05–12 belum dimulai.
+> **Terakhir diperbarui:** Tahap 09
+> **Status keseluruhan:** Tahap 01–05 dan 09 selesai (dengan bukti); tahap 06–08, 10–12 belum dimulai.
 > **Model/provider:** Big Pickle via OpenCode (hanya).
 > **Status publikasi:** `PUBLISH_BLOCKED` — belum ada persetujuan eksplisit dan belum diminta.
 > **Catatan sumber:** Tidak ada workbook data dictionary terpisah di workspace; spesifikasi K01 dari Prompt 01 dipakai sebagai sumber.
@@ -14,11 +14,11 @@
 | 02 | Desain IPO, flowchart, kompleksitas | **PASS** | `docs/design.md` dibuat: IPO, pseudocode, struktur data, 6 flowchart Mermaid, kompleksitas; tanpa source code. |
 | 03 | Generator 30 data sintetis C++17 | **PASS** | `tools/generate_data.cpp`, `data/dataset_synthetic.csv`, `docs/data_dictionary.md`; build + 30 record + reproducible lolos. |
 | 04 | Pointer, linked list, CRUD | **PASS** | `src/candidate.h`, `src/linked_list.*`, `src/csv_loader.*`, `tools/test_linked_list.cpp`, fixture, `docs/linked_list.md`; build + 79 test + ASan/UBSan lolos. |
-| 05 | Sorting, searching, call stack | NOT STARTED | — |
+| 05 | Sorting, searching, call stack | **PASS** | `src/ranking.*`, `src/search.*`, `tools/test_algorithms.cpp`, `docs/algorithm_notes.md`; build + 34 test + ASan/UBSan lolos. |
 | 06 | Implementasi formula M1 (Ekonomi/E) | NOT STARTED | — |
 | 07 | Implementasi formula M2 (Prestasi/P dan Pemerataan/R) | NOT STARTED | — |
 | 08 | Integrasi M1/M2, skor akhir, menu | NOT STARTED | — |
-| 09 | Stack, riwayat, file handling | NOT STARTED | — |
+| 09 | Stack, riwayat, file handling | **PASS** | `src/history_stack.*`, save/load CSV + escaping, load transactional, `tools/test_stack_filehandling.cpp`, `docs/stack_filehandling.md`; build + 72 test + ASan/UBSan lolos. |
 | 10 | Pengujian fungsional dan algoritma | NOT STARTED | — |
 | 11 | Validasi, statistik, sensitivitas | NOT STARTED | — |
 | 12 | Dokumentasi, demo, audit final | NOT STARTED | — |
@@ -289,3 +289,53 @@ ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_linked_list_
 
 ### Langkah berikutnya
 - Menunggu instruksi eksplisit pengguna untuk Tahap 05 (`05_sort_search_callstack (1).md`). Jangan lanjut otomatis.
+
+---
+
+## Tahap 09 — Stack, Riwayat, dan File Handling
+
+**Status:** PASS (untuk lingkup tahap 09)
+**Tanggal:** Tahap 09
+
+### Pekerjaan yang dilakukan
+- Membaca `09_stack_filehandling (1).md`, `PROJECT_SPEC.md`, `AGENTS.md`, dan desain terkait.
+- Mengimplementasikan `HistoryStack` manual berbasis array fixed-capacity (100) dengan `push`, `pop`, `peek`, `isEmpty`, `isFull`, `size`, `clear`; ada penolakan overflow/underflow.
+- Menambahkan `HistoryEntry` (aksi/detail + snapshot `Candidate` opsional) untuk skenario riwayat/undo sederhana.
+- Menambah `saveCandidatesToCsv` dengan escaping CSV (koma/kutip/newline) dan pengecekan error tulis.
+- Memperkuat `loadCandidatesFromCsv`: parser CSV mendukung kutip/escaped quote, tetap transactional (data aktif hanya diganti jika semua valid), melaporkan nomor baris/pesan untuk file tidak ada/kosong/header salah/baris kosong/field kurang/format/rentang/kategori/ID duplikat.
+- Menulis `tools/test_stack_filehandling.cpp` dan dokumentasi `docs/stack_filehandling.md` (termasuk perbedaan Stack data aplikasi vs Call Stack runtime).
+
+### File dibuat/diubah
+- Dibuat: `src/history_stack.h`, `src/history_stack.cpp`
+- Dibuat: `tools/test_stack_filehandling.cpp`
+- Dibuat: `docs/stack_filehandling.md`
+- Dibuat: `docs/stage09_build.log`, `docs/stage09_test.log`, `docs/stage09_asan_build.log`, `docs/stage09_asan_test.log`
+- Diubah: `src/csv_loader.h`, `src/csv_loader.cpp` (save + parser/escaping + SaveResult)
+- Diubah: `PROGRESS.md`
+- Artefak build lokal (tidak di-commit): `test_stack_filehandling`, `test_stack_filehandling_asan`
+
+### Perintah yang dijalankan
+```bash
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o test_stack_filehandling
+./test_stack_filehandling
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o test_stack_filehandling_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_stack_filehandling_asan
+```
+
+### Hasil aktual
+- Build: **PASS** (`BUILD_EXIT=0`, tanpa warning/error).
+- Test: **PASS** (`TEST_EXIT=0`, `72 PASS, 0 FAIL`).
+- Build ASan/UBSan: **PASS** (`ASAN_BUILD_EXIT=0`).
+- Test ASan/UBSan + leak detection: **PASS** (`ASAN_TEST_EXIT=0`, `72 PASS, 0 FAIL`; tidak ada leak/UB terlapor).
+- Stack: push/pop/peek/isEmpty/isFull/overflow **PASS**; urutan LIFO terbukti (`DELETE` -> `UPDATE` -> `ADD`).
+- Save/load: round-trip 30 record identik (isi + urutan ID) **PASS**; escaping koma/kutip **PASS**.
+- Error handling: file tidak ada/kosong/malformed/duplikat/field kurang ditolak dengan nomor baris; data aktif tidak berubah (transactional) **PASS**.
+
+### Masalah / batasan
+- Load menolak file hanya-header (tanpa record) sebagai error baris 2; save list kosong menghasilkan header saja (konsisten dengan "tanpa record data").
+- Stack riwayat saat ini diuji sebagai modul; integrasi ke menu aplikasi penuh menunggu tahap 08 (menu).
+- Belum ada perhitungan skor E/P/R/final dan menu console lengkap (tahap 06–08).
+- Artefak build lokal tidak di-commit.
+
+### Langkah berikutnya
+- Menunggu instruksi eksplisit pengguna untuk tahap berikutnya. Jangan lanjut otomatis.
