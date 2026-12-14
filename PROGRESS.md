@@ -1,7 +1,7 @@
 # PROGRESS — K01 Pengelolaan Data Penerima Beasiswa
 
-> **Terakhir diperbarui:** Tahap 10
-> **Status keseluruhan:** Tahap 01–05 dan 09 selesai (dengan bukti); tahap 10 teruji sebagian dan **BLOCKED** oleh tahap 06–08; tahap 06–08, 11–12 belum dimulai.
+> **Terakhir diperbarui:** Tahap 06 (susulan setelah tahap 10)
+> **Status keseluruhan:** Tahap 01–06 dan 09 selesai (dengan bukti); tahap 10 teruji sebagian dan **BLOCKED** oleh tahap 07–08; tahap 07–08, 11–12 belum dimulai.
 > **Model/provider:** Big Pickle via OpenCode (hanya).
 > **Status publikasi:** `PUBLISH_BLOCKED` — belum ada persetujuan eksplisit dan belum diminta.
 > **Catatan sumber:** Tidak ada workbook data dictionary terpisah di workspace; spesifikasi K01 dari Prompt 01 dipakai sebagai sumber.
@@ -15,11 +15,11 @@
 | 03 | Generator 30 data sintetis C++17 | **PASS** | `tools/generate_data.cpp`, `data/dataset_synthetic.csv`, `docs/data_dictionary.md`; build + 30 record + reproducible lolos. |
 | 04 | Pointer, linked list, CRUD | **PASS** | `src/candidate.h`, `src/linked_list.*`, `src/csv_loader.*`, `tools/test_linked_list.cpp`, fixture, `docs/linked_list.md`; build + 79 test + ASan/UBSan lolos. |
 | 05 | Sorting, searching, call stack | **PASS** | `src/ranking.*`, `src/search.*`, `tools/test_algorithms.cpp`, `docs/algorithm_notes.md`; build + 34 test + ASan/UBSan lolos. |
-| 06 | Implementasi formula M1 (Ekonomi/E) | NOT STARTED | — |
+| 06 | Implementasi formula M1 (Ekonomi/E) | **PASS** | `src/m1.*`, `tools/test_m1.cpp`, `docs/m1_method.md`; build + 86 test + ASan/UBSan lolos; 30 record E valid. |
 | 07 | Implementasi formula M2 (Prestasi/P dan Pemerataan/R) | NOT STARTED | — |
 | 08 | Integrasi M1/M2, skor akhir, menu | NOT STARTED | — |
 | 09 | Stack, riwayat, file handling | **PASS** | `src/history_stack.*`, save/load CSV + escaping, load transactional, `tools/test_stack_filehandling.cpp`, `docs/stack_filehandling.md`; build + 78 test + ASan/UBSan lolos. |
-| 10 | Pengujian fungsional dan algoritma | **PARTIAL / BLOCKED** | `docs/test_plan.md`, `tools/test_stage10.cpp`; 214 assert PASS. M1/M2/formula/status NOT RUN karena tahap 06–08 belum ada. |
+| 10 | Pengujian fungsional dan algoritma | **PARTIAL / BLOCKED** | `docs/test_plan.md`, `tools/test_stage10.cpp`; 214 assert PASS. M1 kini tersedia (tahap 06); M2/formula/status/menu masih NOT RUN karena tahap 07–08 belum ada. |
 | 11 | Validasi, statistik, sensitivitas | NOT STARTED | — |
 | 12 | Dokumentasi, demo, audit final | NOT STARTED | — |
 
@@ -289,6 +289,69 @@ ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_linked_list_
 
 ### Langkah berikutnya
 - Menunggu instruksi eksplisit pengguna untuk Tahap 05 (`05_sort_search_callstack (1).md`). Jangan lanjut otomatis.
+
+---
+
+## Tahap 06 — Implementasi Formula M1 (Ekonomi/E)
+
+**Status:** PASS (untuk lingkup tahap 06)
+**Tanggal:** Tahap 06 (dikerjakan setelah tahap 10)
+
+### Pekerjaan yang dilakukan
+- Membaca `06_implementasi_m1 (1).md`, `PROJECT_SPEC.md` (rubrik, bobot, status), `docs/design.md` Bagian 3.1/3.5, dan `AGENTS.md`.
+- Mengimplementasikan `src/m1.h`/`src/m1.cpp`:
+  - Konversi generik BENEFIT/COST/URGENCY, aturan `max==min -> 50`, ordinal urgency/cost 0–4.
+  - Fungsi terpisah per indikator: `scorePendapatan`, `scoreTanggungan`, `scoreKondisiRumah`, `scoreAset`, `scoreBantuanSosial`.
+  - Peta kategori eksplisit; kategori kosong/tidak diketahui menjadi `DATA_INCOMPLETE`, kategori tak dikenal/nilai negatif menjadi `INVALID`.
+  - Agregasi `E = 0.40*pendapatan + 0.15*tanggungan + 0.20*rumah + 0.15*aset + 0.10*bantuan`; total bobot 100%.
+  - Status M1 `INVALID` mengalahkan `DATA_INCOMPLETE`; skor non-VALID diisi `NaN`, bukan 0.
+- Menulis `tools/test_m1.cpp` (batas, tengah, max==min, kategori, kosong, status, contoh manual, integrasi 30 record).
+- Menulis `docs/m1_method.md` (rumus, bobot, konversi, contoh manual, asumsi, keterbatasan, bukti).
+
+### File dibuat/diubah
+- Dibuat: `src/m1.h`, `src/m1.cpp`
+- Dibuat: `tools/test_m1.cpp`
+- Dibuat: `docs/m1_method.md`
+- Dibuat: `docs/stage06_build.log`, `docs/stage06_test.log`, `docs/stage06_asan_build.log`, `docs/stage06_asan_test.log`
+- Diubah: `PROGRESS.md`
+- Artefak build lokal (tidak di-commit): `test_m1`, `test_m1_asan`
+
+### Perintah yang dijalankan
+```bash
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp tools/test_m1.cpp -o test_m1
+./test_m1
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp tools/test_m1.cpp -o test_m1_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_m1_asan
+```
+
+### Hasil aktual
+- Build: **PASS** (`BUILD_EXIT=0`, tanpa warning/error).
+- Unit test: **PASS** (`TEST_EXIT=0`, `86 PASS, 0 FAIL`).
+- Build ASan/UBSan: **PASS** (`ASAN_BUILD_EXIT=0`).
+- Test ASan/UBSan + leak: **PASS** (`ASAN_TEST_EXIT=0`, `86 PASS, 0 FAIL`, tanpa leak/UB).
+- Contoh manual: E = 67.5; kombinasi minimum 7.0; maksimum 100.0.
+- Integrasi dataset: 30 record E valid, skor 0–100, agregasi konsisten dengan bobot.
+- Status: bantuan `TIDAK_DIKETAHUI` -> `DATA_INCOMPLETE` dengan skor `NaN`; pendapatan negatif + bantuan tidak diketahui -> `INVALID`.
+
+### Masalah / asumsi terbuka
+1. Rubrik pita pendapatan masih asumsi #1 `PROJECT_SPEC.md` dan menunggu persetujuan dosen.
+2. Loader CSV tahap 04/09 belum menerima `TIDAK_DIKETAHUI` untuk kategori; klasifikasi status semantik penuh menunggu tahap 08. Unit test M1 menguji lewat `Candidate` langsung.
+3. M1 belum diintegrasikan ke ranking final/menu; P, R, dan formula `S` masih tahap 07–08.
+4. Artefak build lokal tidak di-commit.
+
+### Acceptance criteria tahap 06
+- [x] Modul M1 sesuai indikator, bobot, satuan, arah, dan rubrik spesifikasi.
+- [x] Setiap indikator memiliki fungsi konversi terpisah.
+- [x] Konversi BENEFIT/COST/URGENCY dan aturan `max==min` diimplementasikan serta diuji.
+- [x] Kategori memakai mapping eksplisit; tak dikenal menjadi `DATA_INCOMPLETE`/`INVALID`, bukan angka default.
+- [x] M1 dihitung dari `(bobot/100 x skor indikator)`; total bobot 100%.
+- [x] Skor indikator disimpan tanpa pembulatan; tampilan dua desimal disediakan ranking.
+- [x] Unit test minimum, maksimum, tengah, batas kategori, data kosong, rentang nol, dan contoh manual.
+- [x] `docs/m1_method.md` dibuat.
+- [ ] Persetujuan asumsi terbuka — menunggu keputusan dosen.
+
+### Langkah berikutnya
+- Menunggu instruksi eksplisit pengguna untuk Tahap 07 (`07_implementasi_m2 (1).md`). Jangan lanjut otomatis.
 
 ---
 

@@ -1,0 +1,88 @@
+[PASS] benefit: minimum = 0
+[PASS] benefit: tengah = 50
+[PASS] benefit: maksimum = 100
+[PASS] cost: minimum = 100
+[PASS] cost: tengah = 50
+[PASS] cost: maksimum = 0
+[PASS] urgency: skala seperti benefit
+[PASS] max==min benefit = 50
+[PASS] max==min cost = 50
+[PASS] max==min urgency = 50
+[PASS] benefit: input NaN = NaN
+[PASS] benefit: max<min = NaN
+[PASS] cost: max<min = NaN
+[PASS] ordinal urgency 0 = 0
+[PASS] ordinal urgency 1 = 25
+[PASS] ordinal urgency 2 = 50
+[PASS] ordinal urgency 3 = 75
+[PASS] ordinal urgency 4 = 100
+[PASS] ordinal urgency di luar 0..4 = NaN
+[PASS] ordinal cost 0 = 100
+[PASS] ordinal cost 1 = 75
+[PASS] ordinal cost 2 = 50
+[PASS] ordinal cost 3 = 25
+[PASS] ordinal cost 4 = 0
+[PASS] ordinal cost di luar 0..4 = NaN
+[PASS] total bobot M1 = 100%
+[PASS] pendapatan batas 0 = 100
+[PASS] pendapatan batas 500000 = 100
+[PASS] pendapatan batas 500001 = 80
+[PASS] pendapatan batas 1000000 = 80
+[PASS] pendapatan batas 1000001 = 60
+[PASS] pendapatan batas 1500000 = 60
+[PASS] pendapatan batas 1500001 = 40
+[PASS] pendapatan batas 2500000 = 40
+[PASS] pendapatan batas 2500001 = 20
+[PASS] pendapatan batas 4000000 = 20
+[PASS] pendapatan batas 4000001 = 0
+[PASS] pendapatan negatif = INVALID
+[PASS] tanggungan 0 = 20
+[PASS] tanggungan 1 = 20
+[PASS] tanggungan 2 = 40
+[PASS] tanggungan 3 = 40
+[PASS] tanggungan 4 = 70
+[PASS] tanggungan 5 = 70
+[PASS] tanggungan 6 = 100
+[PASS] tanggungan 7 = 100
+[PASS] tanggungan negatif = INVALID
+[PASS] kondisi PERMANEN_LAYAK = 20
+[PASS] kondisi SEDERHANA_SEMI_PERMANEN = 60
+[PASS] kondisi TIDAK_LAYAK_DARURAT = 100
+[PASS] kondisi kosong = DATA_INCOMPLETE
+[PASS] kondisi tak dikenal = INVALID
+[PASS] aset MEMADAI = 0
+[PASS] aset TERBATAS = 50
+[PASS] aset TIDAK_ADA = 100
+[PASS] aset kosong = DATA_INCOMPLETE
+[PASS] aset tak dikenal = INVALID
+[PASS] bantuan MENERIMA = 100
+[PASS] bantuan TIDAK_MENERIMA = 0
+[PASS] bantuan TIDAK_DIKETAHUI = DATA_INCOMPLETE
+[PASS] bantuan kosong = DATA_INCOMPLETE
+[PASS] bantuan tak dikenal = INVALID
+[PASS] manual: status VALID
+[PASS] manual: pendapatan 1.000.000 = 80
+[PASS] manual: tanggungan 2 = 40
+[PASS] manual: rumah sederhana = 60
+[PASS] manual: aset terbatas = 50
+[PASS] manual: bantuan menerima = 100
+[PASS] manual: E = 0.40*80+0.15*40+0.20*60+0.15*50+0.10*100 = 67.5
+[PASS] manual: kombinasi skor minimum = 7.0
+[PASS] manual: kombinasi skor maksimum = 100.0
+[PASS] status: INVALID mengalahkan DATA_INCOMPLETE
+[PASS] status: kedua alasan tercatat
+[PASS] status: bantuan tidak diketahui = DATA_INCOMPLETE
+[PASS] status: DATA_INCOMPLETE tidak memakai skor 0
+[PASS] status: kategori tak dikenal = INVALID
+[PASS] applyM1: DATA_INCOMPLETE dikembalikan false dan status diset
+[PASS] applyM1: alasan status tersimpan
+[PASS] applyM1: skor E INCOMPLETE = NaN
+[PASS] applyM1: VALID mengembalikan true
+[PASS] applyM1: skor E dan status VALID
+[PASS] applyM1: tidak menimpa status INVALID lain menjadi VALID
+[PASS] dataset: load 30 record
+[PASS] dataset: seluruh 30 record E valid
+[PASS] dataset: skor E berada pada 0..100
+[PASS] dataset: agregasi E konsisten dengan bobot
+
+Ringkasan: 86 PASS, 0 FAIL
