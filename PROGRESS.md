@@ -1,7 +1,7 @@
 # PROGRESS — K01 Pengelolaan Data Penerima Beasiswa
 
-> **Terakhir diperbarui:** Tahap 09
-> **Status keseluruhan:** Tahap 01–05 dan 09 selesai (dengan bukti); tahap 06–08, 10–12 belum dimulai.
+> **Terakhir diperbarui:** Tahap 10
+> **Status keseluruhan:** Tahap 01–05 dan 09 selesai (dengan bukti); tahap 10 teruji sebagian dan **BLOCKED** oleh tahap 06–08; tahap 06–08, 11–12 belum dimulai.
 > **Model/provider:** Big Pickle via OpenCode (hanya).
 > **Status publikasi:** `PUBLISH_BLOCKED` — belum ada persetujuan eksplisit dan belum diminta.
 > **Catatan sumber:** Tidak ada workbook data dictionary terpisah di workspace; spesifikasi K01 dari Prompt 01 dipakai sebagai sumber.
@@ -19,7 +19,7 @@
 | 07 | Implementasi formula M2 (Prestasi/P dan Pemerataan/R) | NOT STARTED | — |
 | 08 | Integrasi M1/M2, skor akhir, menu | NOT STARTED | — |
 | 09 | Stack, riwayat, file handling | **PASS** | `src/history_stack.*`, save/load CSV + escaping, load transactional, `tools/test_stack_filehandling.cpp`, `docs/stack_filehandling.md`; build + 78 test + ASan/UBSan lolos. |
-| 10 | Pengujian fungsional dan algoritma | NOT STARTED | — |
+| 10 | Pengujian fungsional dan algoritma | **PARTIAL / BLOCKED** | `docs/test_plan.md`, `tools/test_stage10.cpp`; 214 assert PASS. M1/M2/formula/status NOT RUN karena tahap 06–08 belum ada. |
 | 11 | Validasi, statistik, sensitivitas | NOT STARTED | — |
 | 12 | Dokumentasi, demo, audit final | NOT STARTED | — |
 
@@ -340,3 +340,61 @@ ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_stack_fileha
 
 ### Langkah berikutnya
 - Menunggu instruksi eksplisit pengguna untuk tahap berikutnya. Jangan lanjut otomatis.
+
+---
+
+## Tahap 10 — Pengujian Fungsional dan Algoritma
+
+**Status:** PARTIAL / BLOCKED (modul yang ada PASS; M1/M2/formula/status belum dapat diuji)
+**Tanggal:** Tahap 10
+
+### Pekerjaan yang dilakukan
+- Membaca `10_pengujian (1).md`, `PROJECT_SPEC.md`, `AGENTS.md`, source tahap 03–05/09, dan dokumentasi data.
+- Membuat `tools/test_stage10.cpp` untuk memverifikasi dataset: 30 record, ID unik 1..30, nama/wilayah, frekuensi wilayah, rentang tanggungan/IPK, seluruh kategori, metadata sintetis, enam pita dan nilai batas pendapatan, serta pasangan tie ID 11/12.
+- Membuat `docs/test_plan.md`: test plan ber-ID (T10-01..T10-52) dengan tujuan, prasyarat, input, expected, actual, dan status.
+- Menjalankan clean build empat binary uji dan seluruh suite; menyimpan log ringkas.
+- Menandai pengujian M1/M2/formula/status/menu sebagai `NOT RUN — BLOCKED` karena tahap 06–08 belum diimplementasikan. Tidak mengarang PASS dan tidak mengubah formula/bobot.
+
+### File dibuat/diubah
+- Dibuat: `tools/test_stage10.cpp`
+- Dibuat: `docs/test_plan.md`
+- Dibuat: `docs/stage10_build.log`, `docs/stage10_test_linked_list.log`, `docs/stage10_test_algorithms.log`, `docs/stage10_test_stack.log`, `docs/stage10_test_dataset.log`, `docs/stage10_asan_build.log`, `docs/stage10_asan_dataset.log`
+- Diubah: `PROGRESS.md`
+- Artefak build lokal (tidak di-commit): `test_stage10`, `test_stage10_asan`, dan binary suite lain yang ter-rebuild
+
+### Perintah yang dijalankan
+```bash
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_linked_list.cpp -o test_linked_list
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/search.cpp tools/test_algorithms.cpp -o test_algorithms
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o test_stack_filehandling
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_stage10.cpp -o test_stage10
+./test_linked_list
+./test_algorithms
+./test_stack_filehandling
+./test_stage10
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_stage10.cpp -o test_stage10_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_stage10_asan
+```
+
+### Hasil aktual
+- Clean build: **PASS** (`BUILD_EXIT=0`, tanpa warning/error).
+- Linked list/CRUD/load: **PASS** (`79 PASS, 0 FAIL`).
+- Sorting/searching/ranking: **PASS** (`34 PASS, 0 FAIL`).
+- Stack/save-load: **PASS** (`78 PASS, 0 FAIL`).
+- Dataset/batas/tie: **PASS** (`23 PASS, 0 FAIL`).
+- Dataset ASan/UBSan/leak: **PASS** (`23 PASS, 0 FAIL`, tanpa leak/UB).
+- Total assert dijalankan: **214 PASS, 0 FAIL**.
+- M1/M2/formula akhir/status data tidak lengkap-tidak valid/menu: **NOT RUN — BLOCKED** (tahap 06–08 belum ada).
+- Paritas web: **NOT APPLICABLE** (`web/` belum ada).
+
+### Defect yang ditemukan dan diperbaiki
+- Test driver baru sempat gagal pada pita `>4.000.000` karena logika batas atas pada tes salah (bukan defect aplikasi). Helper diperbaiki, lalu rebuild dan seluruh suite menjadi PASS.
+
+### Masalah / batasan
+1. Tahap 10 tidak dapat lengkap tanpa implementasi tahap 06 (M1), 07 (P dan R), serta 08 (formula akhir, menu, klasifikasi status).
+2. Klasifikasi status `DATA_INCOMPLETE`/`INVALID` belum ada; loader saat ini menolak seluruh file jika ada nilai di luar rentang/kategori tak dikenal.
+3. Urutan tahap terlewati (06–08 lalu 10) atas instruksi pengguna; tidak ada implementasi 06–08 yang dikerjakan pada tahap ini.
+4. Artefak build lokal tidak di-commit.
+
+### Langkah berikutnya
+- Pengguna perlu memutuskan: kerjakan tahap 06–08 terlebih dahulu, lalu ulangi item T10-44..T10-51. Jangan lanjut otomatis.

@@ -1,0 +1,25 @@
+[PASS] dataset: load berhasil
+[PASS] dataset: tepat 30 record
+[PASS] dataset: ID 1..30 unik dan lengkap
+[PASS] dataset: nama Calon-01..Calon-30
+[PASS] dataset: wilayah REGION_01..REGION_06 sah
+[PASS] dataset: frekuensi wilayah 9/7/5/4/3/2
+[PASS] dataset: pendapatan non-negatif
+[PASS] dataset: IPK 0..4 dengan batas 0.00 dan 4.00
+[PASS] dataset: semua kategori dikenal
+[PASS] dataset: data_origin SYNTHETIC dan seed 42
+[PASS] dataset: semua record dimuat sebagai VALID
+[PASS] dataset: tanggungan mencakup 0..7
+[PASS] dataset: seluruh kategori terwakili
+[PASS] batas: ID 1..10 memakai nilai batas pita pendapatan
+[PASS] pita: <=500.000 terwakili
+[PASS] pita: 500.001-1.000.000 terwakili
+[PASS] pita: 1.000.001-1.500.000 terwakili
+[PASS] pita: 1.500.001-2.500.000 terwakili
+[PASS] pita: 2.500.001-4.000.000 terwakili
+[PASS] pita: >4.000.000 terwakili
+[PASS] tie: ID 11 dan 12 ada
+[PASS] tie: indikator ID 11 dan 12 identik
+[PASS] tie: ID 11 dan 12 berbeda identitas
+
+Ringkasan: 23 PASS, 0 FAIL
