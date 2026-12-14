@@ -65,3 +65,22 @@ void displayRanking(const std::vector<Candidate>& ranking, std::ostream& out) {
     out.flags(oldFlags);
     out.precision(oldPrecision);
 }
+
+void displayExcluded(const LinkedList& list, std::ostream& out) {
+    bool hasExcluded = false;
+    for (const Node* node = list.head(); node != nullptr; node = node->next) {
+        if (node->data.status == Status::VALID) {
+            continue;
+        }
+        if (!hasExcluded) {
+            out << "Record tidak masuk ranking:\n";
+            out << "ID | Nama | Status | Alasan\n";
+            hasExcluded = true;
+        }
+        out << node->data.id << " | " << node->data.nama << " | "
+            << statusToString(node->data.status) << " | " << node->data.alasan_status << "\n";
+    }
+    if (!hasExcluded) {
+        out << "Tidak ada record DATA_INCOMPLETE/INVALID.\n";
+    }
+}

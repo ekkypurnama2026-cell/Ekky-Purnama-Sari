@@ -38,6 +38,14 @@ int HistoryStack::size() const {
     return top_ + 1;
 }
 
+std::vector<HistoryEntry> HistoryStack::toVector() const {
+    std::vector<HistoryEntry> entries;
+    for (int i = 0; i <= top_; ++i) {
+        entries.push_back(items_[i]);
+    }
+    return entries;
+}
+
 void HistoryStack::clear() {
     top_ = -1;
 }

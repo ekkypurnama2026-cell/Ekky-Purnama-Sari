@@ -3,6 +3,7 @@
 #include "candidate.h"
 
 #include <string>
+#include <vector>
 
 struct HistoryEntry {
     std::string aksi;
@@ -21,6 +22,7 @@ public:
     bool isEmpty() const;
     bool isFull() const;
     int size() const;
+    std::vector<HistoryEntry> toVector() const;
     void clear();
 
 private:

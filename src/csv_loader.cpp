@@ -198,13 +198,14 @@ bool loadCandidatesFromCsv(const std::string& path, LinkedList& target, LoadResu
     const std::vector<std::string> kondisiRumah = {
         "PERMANEN_LAYAK", "SEDERHANA_SEMI_PERMANEN", "TIDAK_LAYAK_DARURAT"};
     const std::vector<std::string> aset = {"MEMADAI", "TERBATAS", "TIDAK_ADA"};
-    const std::vector<std::string> bantuan = {"MENERIMA", "TIDAK_MENERIMA"};
+    const std::vector<std::string> bantuan = {"MENERIMA", "TIDAK_MENERIMA", "TIDAK_DIKETAHUI"};
     const std::vector<std::string> prestasi = {
         "TIDAK_ADA", "INSTITUSI_PRODI", "UNIVERSITAS_KABUPATEN", "PROVINSI",
         "NASIONAL_INTERNASIONAL"};
     const std::vector<std::string> kontribusi = {"RENDAH", "SEDANG", "TINGGI"};
-    const std::vector<std::string> booleanValues = {"YA", "TIDAK"};
-    const std::vector<std::string> belumPernahValues = {"BELUM_PERNAH", "PERNAH"};
+    const std::vector<std::string> booleanValues = {"YA", "TIDAK", "TIDAK_DIKETAHUI"};
+    const std::vector<std::string> belumPernahValues = {"BELUM_PERNAH", "PERNAH",
+                                                        "TIDAK_DIKETAHUI"};
 
     std::vector<Candidate> parsed;
     std::vector<int> seenIds;

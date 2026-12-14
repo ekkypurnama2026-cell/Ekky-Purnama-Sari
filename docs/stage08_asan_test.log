@@ -1,0 +1,73 @@
+[PASS] bobot final berjumlah 100%
+[PASS] S manual = 81.00
+[PASS] S maksimum = 100
+[PASS] S minimum = 0
+[PASS] klasifikasi: record valid
+[PASS] klasifikasi: nama kosong incomplete
+[PASS] klasifikasi: wilayah kosong incomplete
+[PASS] klasifikasi: pendapatan negatif invalid
+[PASS] klasifikasi: IPK di luar 0..4 invalid
+[PASS] klasifikasi: prestasi tak dikenal invalid
+[PASS] klasifikasi: kondisi rumah kosong incomplete
+[PASS] klasifikasi: bantuan tidak diketahui incomplete
+[PASS] klasifikasi: bantuan kosong invalid
+[PASS] klasifikasi: generasi tidak diketahui incomplete
+[PASS] klasifikasi: riwayat beasiswa tidak diketahui incomplete
+[PASS] klasifikasi: data non-synthetic invalid
+[PASS] klasifikasi: INVALID mengalahkan DATA_INCOMPLETE
+[PASS] dataset: load 30 record
+[PASS] dataset: seluruh 30 record VALID
+[PASS] dataset: semua skor E/P/R/S finite
+[PASS] dataset: semua skor berada pada 0..100
+[PASS] dataset: S = 0.50E + 0.30P + 0.20R
+[PASS] dataset: skor modul konsisten dengan M1/M2
+[PASS] dataset: hitung skor idempoten
+[PASS] ranking: memuat 30 record VALID
+[PASS] ranking: urutan selection sort tidak menurun
+[PASS] ranking: menampilkan urutan dan komponen E/P/R/S
+[PASS] non-valid: dataset awal 30 record
+[PASS] non-valid: sisip record incomplete
+[PASS] non-valid: sisip record invalid
+[PASS] non-valid: ringkasan status tepat
+[PASS] non-valid: status incomplete
+[PASS] non-valid: skor akhir incomplete NaN
+[PASS] non-valid: alasan incomplete tersedia
+[PASS] non-valid: status invalid
+[PASS] non-valid: skor akhir invalid NaN
+[PASS] non-valid: alasan invalid tersedia
+[PASS] non-valid: ranking hanya 30 record VALID
+[PASS] non-valid: record incomplete/invalid tidak masuk ranking
+[PASS] non-valid: alasan record di luar ranking ditampilkan
+[PASS] menu: dataset awal dimuat
+[PASS] menu: hitung skor 30 record
+[PASS] menu: ranking ditampilkan
+[PASS] menu: pencarian ID ditemukan
+[PASS] menu: pencarian wilayah ditemukan
+[PASS] menu: riwayat ditampilkan
+[PASS] menu: simpan CSV berhasil
+[PASS] menu: muat CSV berhasil
+[PASS] menu: keluar bersih
+[PASS] menu: file tersimpan tetap dapat dimuat
+[PASS] menu: file tersimpan berisi 30 record
+[PASS] menu CRUD: tambah berhasil
+[PASS] menu CRUD: record baru masuk ranking
+[PASS] menu CRUD: ubah berhasil
+[PASS] menu CRUD: hasil edit terlihat saat pencarian
+[PASS] menu CRUD: hapus berhasil
+[PASS] menu CRUD: record terhapus tidak ditemukan
+[PASS] menu CRUD: undo penghapusan berhasil
+[PASS] menu CRUD: record kembali setelah undo
+[PASS] validasi: menu nonangka ditolak
+[PASS] validasi: input kosong ditolak
+[PASS] validasi: pilihan di luar menu ditolak
+[PASS] validasi: menu tetap berjalan setelah input salah
+[PASS] validasi: EOF keluar tanpa infinite loop
+[PASS] list kosong: aplikasi tetap berjalan
+[PASS] list kosong: tampil tidak crash
+[PASS] list kosong: hitung skor total 0
+[PASS] list kosong: ranking tidak crash
+[PASS] list kosong: muat file tidak ada gagal dengan pesan
+[PASS] muat gagal: pesan kesalahan ditampilkan
+[PASS] muat gagal: dataset lama tetap utuh
+
+Ringkasan: 71 PASS, 0 FAIL
