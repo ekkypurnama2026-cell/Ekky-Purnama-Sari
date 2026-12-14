@@ -675,4 +675,113 @@ git status --short
 - Publikasi masih `PUBLISH_BLOCKED`; tahap 12 belum dikerjakan.
 
 ### Langkah berikutnya
-- Menunggu instruksi eksplisit pengguna untuk Tahap 12. Jangan lanjut otomatis.
+- Tahap 12 telah dikerjakan pada sesi berikutnya; lihat bagian Tahap 12 di bawah.
+
+---
+
+## Tahap 12 — Dokumentasi, Demo, dan Audit Final
+
+**Status:** PASS untuk lingkup lokal tahap 12; **PUBLISH_BLOCKED / DEPLOY_BLOCKED / NOT VERIFIED** untuk publikasi GitHub Pages.
+**Tanggal:** 14 Desember 2026 (bukti log: `docs/stage12_final_tests.log`, `docs/stage12_audit.log`).
+
+### Pekerjaan yang dilakukan
+- Membaca `12_dokumentasi_demo_audit (3).md`, `00_README (3).md`, `AGENTS.md`, `PROJECT_SPEC.md`, dan state `PROGRESS.md` sebelum mengubah file.
+- Membuat demo web statis C++17-facing di `web/`: `index.html`, `style.css`, `app.js`, `dataset.js`.
+- Menyisipkan dataset 30 record ke `web/dataset.js` dari CSV dan memastikan JS membaca CSV yang sama dengan program C++17.
+- Mengguard kode DOM pada `web/app.js` agar engine dapat di-`require` dari Node untuk test paritas tanpa browser; engine tetap dipakai UI browser.
+- Menambah `data-id` pada baris tabel dan menyempurnakan filter pencarian agar hasil search menyembunyikan baris yang tidak cocok.
+- Menyalin file web yang sama ke `docs/` sebagai persiapan GitHub Pages bila publikasi disetujui.
+- Membuat `tools/test_parity_vectors.cpp` dan `tools/test_web_parity.js`: 10 vektor status/skor yang sama serta kuantil wilayah yang sama untuk C++17 dan web.
+- Menjalankan build/test final: build aplikasi, test integrasi normal, test integrasi ASan/UBSan, validator tahap 11, test paritas, syntax check JS, sync file web/docs, dan pemeriksaan jumlah baris dataset.
+- Membuat `README.md` berisi tujuan, fitur, kebutuhan C++17, build/run Codespaces, struktur folder, cara memakai dataset, troubleshooting, akses demo, fitur demo, dan batasan demo.
+- Membuat `docs/technical_report.md` berisi masalah, kebutuhan, desain IPO/flowchart, struktur data, formula M1/M2/final, generator data, enam materi RPS, implementasi, test, validasi, keterbatasan, dan status publikasi.
+- Membuat `docs/demo_guide.md` berisi panduan demo 8–12 menit: build, load 30 data, hitung skor, ranking, search, sorting, pointer, linked list, stack, call stack, save/load, dan demo web.
+- Memastikan tabel pemetaan enam materi RPS ke file/fungsi/bukti ada di `docs/technical_report.md` bagian 5.
+- Melakukan audit secret/privasi/free-tier dengan regex yang hanya menghitung jumlah kecocokan, tidak mencetak baris yang cocok; log ringkas disimpan ke `docs/stage12_audit.log`.
+- Menulis `WEB_DEMO_URL.txt` dengan `DEPLOY_BLOCKED / NOT VERIFIED` karena belum ada persetujuan publikasi dan URL belum diuji.
+- Memperbarui `PROGRESS.md` berdasarkan bukti aktual; tidak mengubah bobot, rumus, dataset, atau source algoritma utama.
+
+### File dibuat/diubah
+- Dibuat: `README.md`
+- Dibuat: `TEST_PARITY.md`
+- Dibuat: `WEB_DEMO_URL.txt`
+- Dibuat: `docs/demo_guide.md`
+- Dibuat: `docs/technical_report.md`
+- Dibuat: `docs/stage12_final_tests.log`
+- Dibuat: `docs/stage12_audit.log`
+- Dibuat: `docs/index.html`, `docs/style.css`, `docs/app.js`, `docs/dataset.js`
+- Dibuat: `web/index.html`, `web/style.css`, `web/app.js`, `web/dataset.js`
+- Dibuat: `tools/test_parity_vectors.cpp`, `tools/test_web_parity.js`
+- Diubah: `PROGRESS.md`
+- Tidak ada commit/push/perubahan visibility/aktivasi Pages.
+
+### Perintah yang dijalankan
+```bash
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/scoring.cpp src/history_stack.cpp src/search.cpp src/menu.cpp src/main.cpp -o /tmp/opencode/stage12_k01
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/scoring.cpp src/history_stack.cpp src/search.cpp src/menu.cpp tools/test_integration.cpp -o /tmp/opencode/stage12_test_integration
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/scoring.cpp src/history_stack.cpp src/search.cpp src/menu.cpp tools/test_integration.cpp -o /tmp/opencode/stage12_test_integration_asan
+/tmp/opencode/stage12_k01
+/tmp/opencode/stage12_test_integration
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage12_test_integration_asan
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/scoring.cpp tools/validate_stage11.cpp -o /tmp/opencode/stage12_validate_stage11
+/tmp/opencode/stage12_validate_stage11
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/scoring.cpp tools/test_parity_vectors.cpp -o /tmp/opencode/stage12_parity_vectors
+/tmp/opencode/stage12_parity_vectors > /tmp/opencode/stage12_cpp_vectors.txt
+node tools/test_web_parity.js > /tmp/opencode/stage12_js_vectors.txt
+cmp /tmp/opencode/stage12_cpp_vectors.txt /tmp/opencode/stage12_js_vectors.txt
+node --check web/app.js
+node --check web/dataset.js
+node --check tools/test_web_parity.js
+cmp web/index.html docs/index.html
+cmp web/style.css docs/style.css
+cmp web/app.js docs/app.js
+cmp web/dataset.js docs/dataset.js
+wc -l data/dataset_synthetic.csv
+git remote -v
+git status --short
+gh auth status
+```
+- Audit secret/free-tier dijalankan dengan regex hitung-jejak pada 139 file dari `git ls-files -co --exclude-standard`; detail di `docs/stage12_audit.log`.
+
+### Hasil aktual
+- Build aplikasi C++17: **PASS** (exit 0, tanpa warning/error dengan `-Wall -Wextra -pedantic`).
+- Smoke aplikasi: **PASS** (exit 0; `Dataset awal dimuat: 30 record, VALID=30.`; menu tampil).
+- Build test integrasi normal dan ASan/UBSan: **PASS** (exit 0, tanpa warning/error).
+- Test integrasi normal: **PASS** (`79 PASS, 0 FAIL`, exit 0).
+- Test integrasi ASan/UBSan + leak detection: **PASS** (`79 PASS, 0 FAIL`, exit 0; tidak ada leak/UB terlapor).
+- Validator tahap 11: **PASS** (`SUMMARY checks=29 pass=29 fail=0`, exit 0).
+- Build parity C++17: **PASS** (exit 0, tanpa warning/error setelah perbaikan driver).
+- Paritas C++17 vs web: **PASS** (`cmp` exit 0; 10 vektor status/skor identik; kuantil wilayah identik).
+- Node syntax check: **PASS** (`web/app.js`, `web/dataset.js`, `tools/test_web_parity.js`, exit 0; Node `v24.22.2`).
+- Web engine test: **PASS** (dataset JS identik dengan CSV, 30 record, `VALID=30`, ranking top-3 `1,30,13`).
+- HTML static check: **PASS** (ID tombol/tabel/form ada; script `dataset.js` dimuat sebelum `app.js`).
+- Sync demo `web/` vs `docs/`: **PASS** (empat file identik, `cmp` exit 0).
+- Dataset: **PASS** (`wc -l` = 31 baris = 1 header + 30 record).
+- Audit secret/privasi: **PASS** (`AUDIT_REAL_TOKEN_PATTERNS=0`, `AUDIT_ASSIGNMENT_CREDENTIAL_PATTERNS=0`, `AUDIT_PRIVATE_KEY_HEADERS=0`, `AUDIT_BEARER_HEADER_PATTERNS=0`, `AUDIT_PERSONAL_EMAIL_PATTERNS=0`, `AUDIT_PHONE_PATTERNS=0`, `AUDIT_NIK_PATTERNS=0`, `AUDIT_SENSITIVE_FILENAMES=0`).
+- Audit implementasi/biaya: **PASS** (`AUDIT_PYTHON_IMPLEMENTATION_FILES=0`, `AUDIT_PAID_DEPENDENCY_MANIFESTS=0`, `PAID_SERVICE_CONFIG_PATTERNS=0`; tidak ada layanan/dependency berbayar ditambahkan).
+- Remote: **PASS** (`origin` = repository kelompok K01 `ekkypurnama2026-cell/Ekky-Purnama-Sari`).
+- Autentikasi GitHub: **PASS** (`gh auth status` terautentikasi; token tidak dicatat di file proyek atau log).
+- Persetujuan publikasi: **TIDAK DIBERIKAN**.
+- Commit: **NOT RUN**. Push: **NOT RUN**. Aktivasi Pages: **NOT RUN**.
+- Uji URL tanpa login: **NOT VERIFIED / DEPLOY_BLOCKED**.
+- Uji interaksi browser nyata: **NOT RUN** (tidak ada deployment; engine JS dan struktur HTML/CSS sudah diperiksa statis dan lewat Node).
+- Keseluruhan log final: `docs/stage12_final_tests.log` (semua exit 0).
+
+### Defect yang ditemukan dan diperbaiki
+- `tools/test_parity_vectors.cpp` awalnya menghasilkan warning `-Wunused-function` untuk helper `wilayahVector`; helper dihapus, build ulang bersih.
+- `tools/test_web_parity.js` awalnya salah memuat `./app.js`/`./dataset.js` relatif terhadap `tools/`; diperbaiki menjadi path `web/` dari root repository.
+- Daftar sampel kuantil web awalnya memakai 12 nilai, sedangkan driver C++ memakai 9 nilai; diperbaiki menjadi 9 pasangan `(totalLevels, levelIndex)` yang sama.
+- Filter pencarian demo web awalnya hanya mengganti isi tabel tanpa menghapus baris non-cocok; ditambahkan `data-id` dan penghapusan baris non-cocok sebelum render hasil.
+
+### Masalah / batasan
+- Publikasi repository dan GitHub Pages **tidak dapat dilanjutkan** tanpa persetujuan eksplisit; status `PUBLISH_BLOCKED`.
+- `WEB_DEMO_URL.txt` berisi `DEPLOY_BLOCKED / NOT VERIFIED`, bukan URL palsu.
+- Demo web adalah HTML/CSS/JavaScript statis, bukan binary C++17 dan bukan backend C++.
+- Hasil build/test membuktikan konsistensi implementasi terhadap spesifikasi simulasi, bukan validitas empiris, fairness, diagnosis, atau rekomendasi kebijakan nyata.
+- Artefak build lokal di `/tmp/opencode` tidak di-commit.
+- File hasil tahap 12 masih untracked di working tree; tidak ada commit sesuai aturan.
+
+### Langkah berikutnya
+- Untuk publikasi: minta dan tunggu persetujuan eksplisit persis: **“Saya menyetujui repository kelompok ini dipublikasikan secara public dan demo diterbitkan melalui GitHub Pages. Saya sudah memeriksa bahwa tidak ada data pribadi, token, password, API key, atau secret.”**
+- Setelah persetujuan: audit ulang file yang akan dikirim, commit/push ke branch yang benar jika disetujui, aktifkan Pages dari folder `docs/` sesuai izin, tunggu deployment nyata, uji URL tanpa login, lalu perbarui `WEB_DEMO_URL.txt` dan `PROGRESS.md`.
+- Jangan mengaktifkan billing/kartu, mengubah visibility, atau pindah hosting berbayar.

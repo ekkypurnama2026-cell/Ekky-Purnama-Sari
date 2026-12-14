@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>K01 — Demo Beasiswa</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>K01 — Pengelolaan Data Penerima Beasiswa</h1>
+    <p>Demo web statis untuk 30 record sintetis fiktif, seed 42. C++17 tetap menjadi implementasi utama.</p>
+  </header>
+
+  <main>
+    <section class="panel">
+      <h2>Ringkasan Status</h2>
+      <p id="status-summary" class="mono">Memproses data...</p>
+      <p id="stat-summary" class="mono">Statistik belum tersedia.</p>
+      <p id="message" class="message" role="status"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Fungsi Utama</h2>
+      <div class="actions">
+        <button id="btn-compute" type="button">Hitung Skor E/P/R/S</button>
+        <button id="btn-rank" type="button">Tampilkan Ranking</button>
+        <button id="btn-reset" type="button">Reset Dataset 30 Record</button>
+      </div>
+      <p class="note">Pencarian memakai Linear Search manual. Sorting memakai Selection Sort manual dengan tie-break: S menurun, E menurun, ID menaik.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Pencarian Manual</h2>
+      <div class="actions">
+        <select id="search-mode">
+          <option value="id">ID</option>
+          <option value="wilayah">Wilayah</option>
+        </select>
+        <input id="search-value" type="text" placeholder="Contoh: 11 atau REGION_01">
+        <button id="btn-search" type="button">Cari</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Tambah Record Contoh</h2>
+      <form id="sample-form" class="sample-form">
+        <label>Nama <input name="nama" value="Calon-Uji" required></label>
+        <label>Wilayah <input name="wilayah" value="REGION_99" required></label>
+        <label>Pendapatan <input name="pendapatan" type="text" value="500001"></label>
+        <label>Tanggungan <input name="tanggungan" type="text" value="2"></label>
+        <label>Kondisi rumah
+          <select name="rumah">
+            <option value="PERMANEN_LAYAK">PERMANEN_LAYAK</option>
+            <option value="SEDERHANA_SEMI_PERMANEN">SEDERHANA_SEMI_PERMANEN</option>
+            <option value="TIDAK_LAYAK_DARURAT">TIDAK_LAYAK_DARURAT</option>
+          </select>
+        </label>
+        <label>Aset
+          <select name="aset">
+            <option value="MEMADAI">MEMADAI</option>
+            <option value="TERBATAS">TERBATAS</option>
+            <option value="TIDAK_ADA">TIDAK_ADA</option>
+          </select>
+        </label>
+        <label>Bantuan sosial
+          <select name="bantuan">
+            <option value="MENERIMA">MENERIMA</option>
+            <option value="TIDAK_MENERIMA">TIDAK_MENERIMA</option>
+            <option value="TIDAK_DIKETAHUI">TIDAK_DIKETAHUI</option>
+          </select>
+        </label>
+        <label>IPK <input name="ipk" type="text" value="3.50"></label>
+        <label>Prestasi
+          <select name="prestasi">
+            <option value="TIDAK_ADA">TIDAK_ADA</option>
+            <option value="INSTITUSI_PRODI">INSTITUSI_PRODI</option>
+            <option value="UNIVERSITAS_KABUPATEN">UNIVERSITAS_KABUPATEN</option>
+            <option value="PROVINSI">PROVINSI</option>
+            <option value="NASIONAL_INTERNASIONAL">NASIONAL_INTERNASIONAL</option>
+          </select>
+        </label>
+        <label>Kontribusi
+          <select name="kontribusi">
+            <option value="RENDAH">RENDAH</option>
+            <option value="SEDANG">SEDANG</option>
+            <option value="TINGGI">TINGGI</option>
+          </select>
+        </label>
+        <label>Generasi pertama
+          <select name="generasi">
+            <option value="YA">YA</option>
+            <option value="TIDAK">TIDAK</option>
+            <option value="TIDAK_DIKETAHUI">TIDAK_DIKETAHUI</option>
+          </select>
+        </label>
+        <label>Belum pernah beasiswa
+          <select name="belum">
+            <option value="BELUM_PERNAH">BELUM_PERNAH</option>
+            <option value="PERNAH">PERNAH</option>
+            <option value="TIDAK_DIKETAHUI">TIDAK_DIKETAHUI</option>
+          </select>
+        </label>
+        <button type="submit">Tambah</button>
+      </form>
+      <p class="note">Ubah dropdown bantuan sosial atau generasi menjadi <code>TIDAK_DIKETAHUI</code> untuk melihat status <code>DATA_INCOMPLETE</code>. Kategori tak dikenal dan nilai di luar rentang ditandai <code>INVALID</code> tanpa skor 0.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Data Kandidat</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Nama</th><th>Wilayah</th><th>Pendapatan</th><th>Tanggungan</th><th>IPK</th><th>Status</th><th>E</th><th>P</th><th>R</th><th>S</th></tr></thead>
+          <tbody id="record-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Ranking — Hanya VALID</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>ID</th><th>Nama</th><th>Wilayah</th><th>E</th><th>P</th><th>R</th><th>S</th></tr></thead>
+          <tbody id="ranking-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Record Tidak Masuk Ranking</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Nama</th><th>Status</th><th>Alasan</th></tr></thead>
+          <tbody id="excluded-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Batasan Demo</h2>
+      <ul>
+        <li>Browser menjalankan HTML/CSS/JavaScript statis, bukan binary C++17 dan bukan backend C++.</li>
+        <li>Semua data adalah simulasi fiktif; bukan data nyata, bukti empiris, fairness, diagnosis, atau rekomendasi kebijakan.</li>
+        <li>Frekuensi wilayah dihitung ulang dari dataset aktif di browser.</li>
+        <li>Untuk audit algoritma manual dan source C++17, lihat repository dan jalankan program console di Codespaces.</li>
+      </ul>
+    </section>
+  </main>
+
+  <script src="dataset.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

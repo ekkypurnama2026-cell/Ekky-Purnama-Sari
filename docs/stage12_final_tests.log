@@ -1,0 +1,341 @@
+# Stage 12 Final Build/Test Log
+
+== Application and test builds ==
+$ g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/scoring.cpp src/history_stack.cpp src/search.cpp src/menu.cpp src/main.cpp -o /tmp/opencode/stage12_k01
+EXIT=0
+
+$ g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/scoring.cpp src/history_stack.cpp src/search.cpp src/menu.cpp tools/test_integration.cpp -o /tmp/opencode/stage12_test_integration
+EXIT=0
+
+$ g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/scoring.cpp src/history_stack.cpp src/search.cpp src/menu.cpp tools/test_integration.cpp -o /tmp/opencode/stage12_test_integration_asan
+EXIT=0
+
+== Application smoke ==
+$ /tmp/opencode/stage12_k01
+Dataset awal dimuat: 30 record, VALID=30.
+
+=== Menu K01 Penerima Beasiswa ===
+1. Tampil semua record
+2. Tambah record
+3. Ubah record
+4. Hapus record
+5. Hitung skor E/P/R/S
+6. Ranking
+7. Cari
+8. Riwayat/undo
+9. Simpan CSV
+10. Muat CSV
+11. Keluar
+Pilihan: EOF terdeteksi. Keluar.
+EXIT=0
+
+== Integration test normal ==
+$ /tmp/opencode/stage12_test_integration
+[PASS] bobot final berjumlah 100%
+[PASS] S manual = 81.00
+[PASS] S maksimum = 100
+[PASS] S minimum = 0
+[PASS] klasifikasi: record valid
+[PASS] klasifikasi: nama kosong incomplete
+[PASS] klasifikasi: wilayah kosong incomplete
+[PASS] klasifikasi: pendapatan negatif invalid
+[PASS] klasifikasi: IPK di luar 0..4 invalid
+[PASS] klasifikasi: prestasi tak dikenal invalid
+[PASS] klasifikasi: kondisi rumah kosong incomplete
+[PASS] klasifikasi: bantuan tidak diketahui incomplete
+[PASS] klasifikasi: bantuan kosong incomplete
+[PASS] klasifikasi: generasi tidak diketahui incomplete
+[PASS] klasifikasi: generasi kosong incomplete
+[PASS] klasifikasi: riwayat beasiswa tidak diketahui incomplete
+[PASS] klasifikasi: riwayat beasiswa kosong incomplete
+[PASS] klasifikasi: asal data kosong incomplete
+[PASS] klasifikasi: data non-synthetic invalid
+[PASS] klasifikasi: INVALID mengalahkan DATA_INCOMPLETE
+[PASS] dataset: load 30 record
+[PASS] dataset: seluruh 30 record VALID
+[PASS] dataset: semua skor E/P/R/S finite
+[PASS] dataset: semua skor berada pada 0..100
+[PASS] dataset: S = 0.50E + 0.30P + 0.20R
+[PASS] dataset: skor modul konsisten dengan M1/M2
+[PASS] dataset: hitung skor idempoten
+[PASS] ranking: memuat 30 record VALID
+[PASS] ranking: urutan selection sort tidak menurun
+[PASS] ranking: menampilkan urutan dan komponen E/P/R/S
+[PASS] non-valid: dataset awal 30 record
+[PASS] non-valid: sisip record incomplete
+[PASS] non-valid: sisip record invalid
+[PASS] non-valid: ringkasan status tepat
+[PASS] non-valid: sisip record bantuan kosong
+[PASS] non-valid: ringkasan tetap tepat setelah field kosong
+[PASS] non-valid: status incomplete
+[PASS] non-valid: skor akhir incomplete NaN
+[PASS] non-valid: alasan incomplete tersedia
+[PASS] non-valid: status invalid
+[PASS] non-valid: skor akhir invalid NaN
+[PASS] non-valid: alasan invalid tersedia
+[PASS] non-valid: bantuan kosong incomplete
+[PASS] non-valid: bantuan kosong tidak diberi skor 0
+[PASS] non-valid: ranking hanya 30 record VALID
+[PASS] non-valid: record incomplete/invalid tidak masuk ranking
+[PASS] non-valid: alasan record di luar ranking ditampilkan
+[PASS] menu: dataset awal dimuat
+[PASS] menu: hitung skor 30 record
+[PASS] menu: ranking ditampilkan
+[PASS] menu: pencarian ID ditemukan
+[PASS] menu: pencarian wilayah ditemukan
+[PASS] menu: riwayat ditampilkan
+[PASS] menu: simpan CSV berhasil
+[PASS] menu: muat CSV berhasil
+[PASS] menu: keluar bersih
+[PASS] menu: file tersimpan tetap dapat dimuat
+[PASS] menu: file tersimpan berisi 30 record
+[PASS] menu CRUD: tambah berhasil
+[PASS] menu CRUD: record baru masuk ranking
+[PASS] menu CRUD: ubah berhasil
+[PASS] menu CRUD: hasil edit terlihat saat pencarian
+[PASS] menu CRUD: hapus berhasil
+[PASS] menu CRUD: record terhapus tidak ditemukan
+[PASS] menu CRUD: undo penghapusan berhasil
+[PASS] menu CRUD: record kembali setelah undo
+[PASS] validasi: menu nonangka ditolak
+[PASS] validasi: input kosong ditolak
+[PASS] validasi: pilihan di luar menu ditolak
+[PASS] validasi: mode pencarian di luar menu ditolak
+[PASS] validasi: menu tetap berjalan setelah input salah
+[PASS] validasi: EOF keluar tanpa infinite loop
+[PASS] list kosong: aplikasi tetap berjalan
+[PASS] list kosong: tampil tidak crash
+[PASS] list kosong: hitung skor total 0
+[PASS] list kosong: ranking tidak crash
+[PASS] list kosong: muat file tidak ada gagal dengan pesan
+[PASS] muat gagal: pesan kesalahan ditampilkan
+[PASS] muat gagal: dataset lama tetap utuh
+
+Ringkasan: 79 PASS, 0 FAIL
+EXIT=0
+
+== Integration test ASan/UBSan ==
+$ env ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage12_test_integration_asan
+[PASS] bobot final berjumlah 100%
+[PASS] S manual = 81.00
+[PASS] S maksimum = 100
+[PASS] S minimum = 0
+[PASS] klasifikasi: record valid
+[PASS] klasifikasi: nama kosong incomplete
+[PASS] klasifikasi: wilayah kosong incomplete
+[PASS] klasifikasi: pendapatan negatif invalid
+[PASS] klasifikasi: IPK di luar 0..4 invalid
+[PASS] klasifikasi: prestasi tak dikenal invalid
+[PASS] klasifikasi: kondisi rumah kosong incomplete
+[PASS] klasifikasi: bantuan tidak diketahui incomplete
+[PASS] klasifikasi: bantuan kosong incomplete
+[PASS] klasifikasi: generasi tidak diketahui incomplete
+[PASS] klasifikasi: generasi kosong incomplete
+[PASS] klasifikasi: riwayat beasiswa tidak diketahui incomplete
+[PASS] klasifikasi: riwayat beasiswa kosong incomplete
+[PASS] klasifikasi: asal data kosong incomplete
+[PASS] klasifikasi: data non-synthetic invalid
+[PASS] klasifikasi: INVALID mengalahkan DATA_INCOMPLETE
+[PASS] dataset: load 30 record
+[PASS] dataset: seluruh 30 record VALID
+[PASS] dataset: semua skor E/P/R/S finite
+[PASS] dataset: semua skor berada pada 0..100
+[PASS] dataset: S = 0.50E + 0.30P + 0.20R
+[PASS] dataset: skor modul konsisten dengan M1/M2
+[PASS] dataset: hitung skor idempoten
+[PASS] ranking: memuat 30 record VALID
+[PASS] ranking: urutan selection sort tidak menurun
+[PASS] ranking: menampilkan urutan dan komponen E/P/R/S
+[PASS] non-valid: dataset awal 30 record
+[PASS] non-valid: sisip record incomplete
+[PASS] non-valid: sisip record invalid
+[PASS] non-valid: ringkasan status tepat
+[PASS] non-valid: sisip record bantuan kosong
+[PASS] non-valid: ringkasan tetap tepat setelah field kosong
+[PASS] non-valid: status incomplete
+[PASS] non-valid: skor akhir incomplete NaN
+[PASS] non-valid: alasan incomplete tersedia
+[PASS] non-valid: status invalid
+[PASS] non-valid: skor akhir invalid NaN
+[PASS] non-valid: alasan invalid tersedia
+[PASS] non-valid: bantuan kosong incomplete
+[PASS] non-valid: bantuan kosong tidak diberi skor 0
+[PASS] non-valid: ranking hanya 30 record VALID
+[PASS] non-valid: record incomplete/invalid tidak masuk ranking
+[PASS] non-valid: alasan record di luar ranking ditampilkan
+[PASS] menu: dataset awal dimuat
+[PASS] menu: hitung skor 30 record
+[PASS] menu: ranking ditampilkan
+[PASS] menu: pencarian ID ditemukan
+[PASS] menu: pencarian wilayah ditemukan
+[PASS] menu: riwayat ditampilkan
+[PASS] menu: simpan CSV berhasil
+[PASS] menu: muat CSV berhasil
+[PASS] menu: keluar bersih
+[PASS] menu: file tersimpan tetap dapat dimuat
+[PASS] menu: file tersimpan berisi 30 record
+[PASS] menu CRUD: tambah berhasil
+[PASS] menu CRUD: record baru masuk ranking
+[PASS] menu CRUD: ubah berhasil
+[PASS] menu CRUD: hasil edit terlihat saat pencarian
+[PASS] menu CRUD: hapus berhasil
+[PASS] menu CRUD: record terhapus tidak ditemukan
+[PASS] menu CRUD: undo penghapusan berhasil
+[PASS] menu CRUD: record kembali setelah undo
+[PASS] validasi: menu nonangka ditolak
+[PASS] validasi: input kosong ditolak
+[PASS] validasi: pilihan di luar menu ditolak
+[PASS] validasi: mode pencarian di luar menu ditolak
+[PASS] validasi: menu tetap berjalan setelah input salah
+[PASS] validasi: EOF keluar tanpa infinite loop
+[PASS] list kosong: aplikasi tetap berjalan
+[PASS] list kosong: tampil tidak crash
+[PASS] list kosong: hitung skor total 0
+[PASS] list kosong: ranking tidak crash
+[PASS] list kosong: muat file tidak ada gagal dengan pesan
+[PASS] muat gagal: pesan kesalahan ditampilkan
+[PASS] muat gagal: dataset lama tetap utuh
+
+Ringkasan: 79 PASS, 0 FAIL
+EXIT=0
+
+== Stage 11 validator ==
+$ g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/scoring.cpp tools/validate_stage11.cpp -o /tmp/opencode/stage12_validate_stage11
+EXIT=0
+
+$ /tmp/opencode/stage12_validate_stage11
+[PASS] V11-01 CSV loader menerima dataset
+[PASS] V11-02 tepat 30 record
+[PASS] V11-03 jumlah node linked list 30
+[PASS] V11-04 status 30 VALID, 0 DATA_INCOMPLETE, 0 INVALID
+[PASS] V11-05 ID unik
+[PASS] V11-06 metadata SYNTHETIC, seed 42, field wajib hadir
+[PASS] V11-07 tipe dan rentang numerik sah
+[PASS] V11-08 kategori sah dan tidak ada angka default diam-diam
+[PASS] V11-09 distribusi kategori sesuai data dictionary
+[PASS] V11-10 frekuensi pita pendapatan, tanggungan, dan batas IPK sesuai data dictionary
+[PASS] V11-11 seluruh skor finite (tidak NaN/INF)
+[PASS] V11-12 skor modul dan akhir berada pada 0..100
+[PASS] V11-13 agregasi E/P/R sesuai bobot modul
+[PASS] V11-14 formula akhir 0.50E+0.30P+0.20R konsisten
+[PASS] V11-15 skor turunan cocok dengan perhitungan ulang
+[PASS] V11-16 rubrik indikator eksplisit konsisten
+[PASS] V11-17 batas pita pendapatan 500000/500001/4000000/4000001 benar
+[PASS] V11-18 max==min => 50; min>max => NaN
+[PASS] V11-19 pembagian nol dinormalisasi ke NaN, bukan 0
+[PASS] V11-20 pasangan tie ID 11/12 identik dan skor sama
+[PASS] V11-21 enam wilayah dengan total 30 record
+[PASS] V11-22 ranking hanya memuat 30 record VALID
+[PASS] V11-23 urutan ranking deterministik sesuai tie-break
+STAT pendapatan min=400000.000000 max=4000001.000000 mean=1481666.833333 median=1150000.000000 q1=900000.000000 q3=1875000.000000 outlier_low=0 outlier_high=2
+STAT tanggungan min=0.000000 max=7.000000 mean=3.000000 median=3.000000 q1=1.000000 q3=4.000000 outlier_low=0 outlier_high=0
+STAT ipk min=0.000000 max=4.000000 mean=2.949333 median=3.055000 q1=2.585000 q3=3.500000 outlier_low=1 outlier_high=0
+STAT E min=23.000000 max=88.000000 mean=54.500000 median=52.750000 q1=43.500000 q3=67.250000 outlier_low=0 outlier_high=0
+STAT P min=20.000000 max=100.000000 mean=54.493333 median=55.700000 q1=34.950000 q3=73.125000 outlier_low=0 outlier_high=0
+STAT R min=0.000000 max=100.000000 mean=37.666667 median=35.000000 q1=0.000000 q3=60.000000 outlier_low=0 outlier_high=0
+STAT S min=29.000000 max=90.000000 mean=51.131333 median=45.805000 q1=36.125000 q3=62.282500 outlier_low=0 outlier_high=0
+FREQ wilayah REGION_04=4
+FREQ wilayah REGION_06=2
+FREQ wilayah REGION_02=7
+FREQ wilayah REGION_03=5
+FREQ wilayah REGION_05=3
+FREQ wilayah REGION_01=9
+FREQ pendapatan_band BAND_1=3
+FREQ pendapatan_band BAND_2=8
+FREQ pendapatan_band BAND_3=8
+FREQ pendapatan_band BAND_4=7
+FREQ pendapatan_band BAND_5=3
+FREQ pendapatan_band BAND_6=1
+FREQ kondisi_rumah TIDAK_LAYAK_DARURAT=7
+FREQ kondisi_rumah SEDERHANA_SEMI_PERMANEN=11
+FREQ kondisi_rumah PERMANEN_LAYAK=12
+FREQ aset TIDAK_ADA=11
+FREQ aset TERBATAS=9
+FREQ aset MEMADAI=10
+FREQ bantuan_sosial MENERIMA=14
+FREQ bantuan_sosial TIDAK_MENERIMA=16
+FREQ prestasi NASIONAL_INTERNASIONAL=5
+FREQ prestasi PROVINSI=3
+FREQ prestasi UNIVERSITAS_KABUPATEN=7
+FREQ prestasi INSTITUSI_PRODI=4
+FREQ prestasi TIDAK_ADA=11
+FREQ kontribusi TINGGI=8
+FREQ kontribusi SEDANG=12
+FREQ kontribusi RENDAH=10
+FREQ generasi_pertama YA=13
+FREQ generasi_pertama TIDAK=17
+FREQ belum_pernah_beasiswa BELUM_PERNAH=12
+FREQ belum_pernah_beasiswa PERNAH=18
+STAT skor_wilayah min=0.000000 max=100.000000 mean=31.666667 median=0.000000 q1=0.000000 q3=50.000000 outlier_low=0 outlier_high=0
+[PASS] V11-24 bobot skenario BASELINE berjumlah 100%
+SCENARIO BASELINE top3=1,30,13
+[PASS] V11-24 bobot skenario WHATIF_E60P25R15 berjumlah 100%
+SCENARIO WHATIF_E60P25R15 top3=1,30,13
+[PASS] V11-24 bobot skenario WHATIF_E40P35R25 berjumlah 100%
+SCENARIO WHATIF_E40P35R25 top3=1,30,13
+[PASS] V11-24 bobot skenario WHATIF_E40P20R40 berjumlah 100%
+SCENARIO WHATIF_E40P20R40 top3=1,13,30
+[PASS] V11-24 bobot skenario WHATIF_EQUAL berjumlah 100%
+SCENARIO WHATIF_EQUAL top3=1,30,13
+[PASS] V11-25 bobot baseline tidak diubah dan berjumlah 100%
+SUMMARY checks=29 pass=29 fail=0
+EXIT=0
+
+== Web parity ==
+$ g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/scoring.cpp tools/test_parity_vectors.cpp -o /tmp/opencode/stage12_parity_vectors
+EXIT=0
+
+$ /tmp/opencode/stage12_parity_vectors
+101|VALID|57.50|75.00|20.00|55.25|-
+102|DATA_INCOMPLETE|-|-|-|-|-
+103|INVALID|-|-|-|-|-
+104|INVALID|-|-|-|-|-
+105|INVALID|-|-|-|-|-
+106|VALID|100.00|100.00|80.00|96.00|-
+107|VALID|57.50|0.00|20.00|32.75|-
+108|VALID|25.50|75.00|20.00|39.25|-
+109|VALID|42.00|55.00|20.00|41.50|-
+110|VALID|62.50|50.00|20.00|50.25|-
+WILAYAH_LEVELS 50 100 0 100 50 0 100 50 0
+EXIT=0
+
+$ node --check web/app.js
+EXIT=0
+
+$ node --check web/dataset.js
+EXIT=0
+
+$ node --check tools/test_web_parity.js
+EXIT=0
+
+$ node tools/test_web_parity.js
+101|VALID|57.50|75.00|20.00|55.25|-
+102|DATA_INCOMPLETE|-|-|-|-|-
+103|INVALID|-|-|-|-|-
+104|INVALID|-|-|-|-|-
+105|INVALID|-|-|-|-|-
+106|VALID|100.00|100.00|80.00|96.00|-
+107|VALID|57.50|0.00|20.00|32.75|-
+108|VALID|25.50|75.00|20.00|39.25|-
+109|VALID|42.00|55.00|20.00|41.50|-
+110|VALID|62.50|50.00|20.00|50.25|-
+WILAYAH_LEVELS 50 100 0 100 50 0 100 50 0
+EXIT=0
+
+$ cmp web/index.html docs/index.html
+EXIT=0
+
+$ cmp web/style.css docs/style.css
+EXIT=0
+
+$ cmp web/app.js docs/app.js
+EXIT=0
+
+$ cmp web/dataset.js docs/dataset.js
+EXIT=0
+
+== Dataset ==
+$ wc -l data/dataset_synthetic.csv
+31 data/dataset_synthetic.csv
+EXIT=0
+

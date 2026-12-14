@@ -1,0 +1,143 @@
+:root {
+  color-scheme: light;
+  font-family: "Segoe UI", Arial, sans-serif;
+  line-height: 1.45;
+  background: #f4f7fb;
+  color: #18212f;
+}
+
+body {
+  margin: 0 auto;
+  max-width: 1180px;
+  padding: 24px 18px 48px;
+}
+
+header {
+  border-bottom: 3px solid #1d4ed8;
+  margin-bottom: 20px;
+}
+
+h1 {
+  font-size: 1.7rem;
+  margin-bottom: 6px;
+}
+
+h2 {
+  font-size: 1.12rem;
+  margin-top: 0;
+  color: #1d4ed8;
+}
+
+p {
+  margin-top: 6px;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #d7dee9;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(24, 33, 47, 0.06);
+  margin-bottom: 18px;
+  padding: 16px 18px;
+}
+
+.actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+button {
+  background: #1d4ed8;
+  border: 0;
+  border-radius: 6px;
+  color: #ffffff;
+  cursor: pointer;
+  font-size: 0.95rem;
+  padding: 9px 14px;
+}
+
+button:hover {
+  background: #1742b3;
+}
+
+input,
+select {
+  border: 1px solid #b8c2d0;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  padding: 8px 10px;
+}
+
+.sample-form {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+
+.sample-form label {
+  display: grid;
+  font-size: 0.88rem;
+  gap: 4px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  width: 100%;
+}
+
+th,
+td {
+  border-bottom: 1px solid #e3e8f0;
+  padding: 7px 9px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  background: #eef3fb;
+  color: #27364d;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+.message {
+  color: #0b6b3a;
+  font-weight: 600;
+}
+
+.note {
+  color: #52627a;
+  font-size: 0.9rem;
+}
+
+.status {
+  border-radius: 999px;
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 8px;
+}
+
+.status-VALID {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.status-DATA_INCOMPLETE {
+  background: #fef9c3;
+  color: #713f12;
+}
+
+.status-INVALID {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
