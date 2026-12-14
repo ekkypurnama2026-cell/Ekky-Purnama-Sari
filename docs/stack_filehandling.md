@@ -1,7 +1,7 @@
 # Stack Riwayat dan File Handling — Tahap 09
 
 > **Lingkup:** Stack LIFO manual untuk riwayat/undo sederhana, save/load CSV dengan escaping, load transactional, dan penanganan error file.
-> **Status bukti:** build `PASS`, test `72 PASS / 0 FAIL`, ASan/UBSan+leak `PASS`.
+> **Status bukti:** build `PASS`, test `78 PASS / 0 FAIL`, ASan/UBSan+leak `PASS`.
 
 ## 1. File implementasi
 
@@ -84,10 +84,10 @@ Hasil aktual:
 | Pemeriksaan | Hasil |
 |---|---|
 | Build | PASS (`BUILD_EXIT=0`) |
-| Test | PASS (`72 PASS, 0 FAIL`, `TEST_EXIT=0`) |
+| Test | PASS (`78 PASS, 0 FAIL`, `TEST_EXIT=0`) |
 | Build ASan/UBSan | PASS (`ASAN_BUILD_EXIT=0`) |
-| Test ASan/UBSan + leak detection | PASS (`72 PASS, 0 FAIL`, `ASAN_TEST_EXIT=0`) |
+| Test ASan/UBSan + leak detection | PASS (`78 PASS, 0 FAIL`, `ASAN_TEST_EXIT=0`) |
 
-Cakupan test: push/pop/peek/isEmpty/isFull/overflow, LIFO + snapshot, round-trip save/load 30 record (identik), save list kosong, load file tidak ada/kosong/malformed/duplikat/field kurang (data aktif tetap), escaping koma/kutip, save path invalid.
+Cakupan test: push/pop/peek/isEmpty/isFull/overflow, LIFO + snapshot, round-trip save/load 30 record (identik), save list kosong, load file tidak ada/kosong/malformed/duplikat/field kurang/kutip rusak/kategori tak dikenal (data aktif tetap), escaping koma/kutip, save path invalid.
 
 Log: `docs/stage09_build.log`, `docs/stage09_test.log`, `docs/stage09_asan_build.log`, `docs/stage09_asan_test.log`.

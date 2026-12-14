@@ -18,7 +18,7 @@
 | 06 | Implementasi formula M1 (Ekonomi/E) | NOT STARTED | — |
 | 07 | Implementasi formula M2 (Prestasi/P dan Pemerataan/R) | NOT STARTED | — |
 | 08 | Integrasi M1/M2, skor akhir, menu | NOT STARTED | — |
-| 09 | Stack, riwayat, file handling | **PASS** | `src/history_stack.*`, save/load CSV + escaping, load transactional, `tools/test_stack_filehandling.cpp`, `docs/stack_filehandling.md`; build + 72 test + ASan/UBSan lolos. |
+| 09 | Stack, riwayat, file handling | **PASS** | `src/history_stack.*`, save/load CSV + escaping, load transactional, `tools/test_stack_filehandling.cpp`, `docs/stack_filehandling.md`; build + 78 test + ASan/UBSan lolos. |
 | 10 | Pengujian fungsional dan algoritma | NOT STARTED | — |
 | 11 | Validasi, statistik, sensitivitas | NOT STARTED | — |
 | 12 | Dokumentasi, demo, audit final | NOT STARTED | — |
@@ -304,6 +304,7 @@ ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_linked_list_
 - Menambah `saveCandidatesToCsv` dengan escaping CSV (koma/kutip/newline) dan pengecekan error tulis.
 - Memperkuat `loadCandidatesFromCsv`: parser CSV mendukung kutip/escaped quote, tetap transactional (data aktif hanya diganti jika semua valid), melaporkan nomor baris/pesan untuk file tidak ada/kosong/header salah/baris kosong/field kurang/format/rentang/kategori/ID duplikat.
 - Menulis `tools/test_stack_filehandling.cpp` dan dokumentasi `docs/stack_filehandling.md` (termasuk perbedaan Stack data aplikasi vs Call Stack runtime).
+- Re-verifikasi sesi ini: log test lama pada commit sebelumnya masih menunjukkan `66 PASS` (belum memuat test escaping), sehingga seluruh build/test dijalankan ulang. Ditambahkan test kutip rusak dan kategori tak dikenal; hasil aktual kini `78 PASS, 0 FAIL` dan log diperbarui.
 
 ### File dibuat/diubah
 - Dibuat: `src/history_stack.h`, `src/history_stack.cpp`
@@ -324,12 +325,12 @@ ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_stack_fileha
 
 ### Hasil aktual
 - Build: **PASS** (`BUILD_EXIT=0`, tanpa warning/error).
-- Test: **PASS** (`TEST_EXIT=0`, `72 PASS, 0 FAIL`).
+- Test: **PASS** (`TEST_EXIT=0`, `78 PASS, 0 FAIL`).
 - Build ASan/UBSan: **PASS** (`ASAN_BUILD_EXIT=0`).
-- Test ASan/UBSan + leak detection: **PASS** (`ASAN_TEST_EXIT=0`, `72 PASS, 0 FAIL`; tidak ada leak/UB terlapor).
+- Test ASan/UBSan + leak detection: **PASS** (`ASAN_TEST_EXIT=0`, `78 PASS, 0 FAIL`; tidak ada leak/UB terlapor).
 - Stack: push/pop/peek/isEmpty/isFull/overflow **PASS**; urutan LIFO terbukti (`DELETE` -> `UPDATE` -> `ADD`).
 - Save/load: round-trip 30 record identik (isi + urutan ID) **PASS**; escaping koma/kutip **PASS**.
-- Error handling: file tidak ada/kosong/malformed/duplikat/field kurang ditolak dengan nomor baris; data aktif tidak berubah (transactional) **PASS**.
+- Error handling: file tidak ada/kosong/malformed/duplikat/field kurang/kutip rusak/kategori tak dikenal ditolak dengan nomor baris; data aktif tidak berubah (transactional) **PASS**.
 
 ### Masalah / batasan
 - Load menolak file hanya-header (tanpa record) sebagai error baris 2; save list kosong menghasilkan header saja (konsisten dengan "tanpa record data").

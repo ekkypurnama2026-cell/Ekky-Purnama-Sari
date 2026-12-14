@@ -56,6 +56,12 @@
 [PASS] field kurang: gagal
 [PASS] field kurang: error line 2
 [PASS] field kurang: data aktif tidak berubah
+[PASS] kutip rusak: gagal
+[PASS] kutip rusak: error line 2
+[PASS] kutip rusak: data aktif tidak berubah
+[PASS] kategori tak dikenal: gagal
+[PASS] kategori tak dikenal: error line 2
+[PASS] kategori tak dikenal: data aktif tidak berubah
 [PASS] history: push ADD
 [PASS] history: push UPDATE
 [PASS] history: push DELETE
@@ -71,4 +77,4 @@
 [PASS] undo 3: ID 3 tidak ada
 [PASS] history kosong setelah undo semua
 
-Ringkasan: 72 PASS, 0 FAIL
+Ringkasan: 78 PASS, 0 FAIL

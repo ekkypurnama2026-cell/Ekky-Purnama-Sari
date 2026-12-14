@@ -261,6 +261,35 @@ void testLoadErrors(TestState& state) {
     std::remove(badFieldPath.c_str());
 }
 
+void testLoadCorruptRows(TestState& state) {
+    LinkedList target;
+    target.insert(makeCandidate(99, "Penjaga"));
+
+    const std::string quotePath = "data/fixtures/corrupt_quote_tmp.csv";
+    {
+        std::ofstream out(quotePath);
+        out << "id,nama,wilayah,pendapatan_per_kapita,tanggungan,kondisi_rumah,aset,bantuan_sosial,ipk,prestasi,kontribusi,generasi_pertama,belum_pernah_beasiswa,data_origin,seed\n";
+        out << "1,\"Calon-01,REGION_01,500000,0,PERMANEN_LAYAK,MEMADAI,MENERIMA,3.50,INSTITUSI_PRODI,SEDANG,YA,BELUM_PERNAH,SYNTHETIC,42\n";
+    }
+    LoadResult r1;
+    check(state, !loadCandidatesFromCsv(quotePath, target, r1), "kutip rusak: gagal");
+    check(state, r1.errorLine == 2, "kutip rusak: error line 2");
+    check(state, target.count() == 1 && target.idExists(99), "kutip rusak: data aktif tidak berubah");
+    std::remove(quotePath.c_str());
+
+    const std::string categoryPath = "data/fixtures/unknown_category_tmp.csv";
+    {
+        std::ofstream out(categoryPath);
+        out << "id,nama,wilayah,pendapatan_per_kapita,tanggungan,kondisi_rumah,aset,bantuan_sosial,ipk,prestasi,kontribusi,generasi_pertama,belum_pernah_beasiswa,data_origin,seed\n";
+        out << "1,Calon-01,REGION_01,500000,0,RUMAH_ASAL,MEMADAI,MENERIMA,3.50,INSTITUSI_PRODI,SEDANG,YA,BELUM_PERNAH,SYNTHETIC,42\n";
+    }
+    LoadResult r2;
+    check(state, !loadCandidatesFromCsv(categoryPath, target, r2), "kategori tak dikenal: gagal");
+    check(state, r2.errorLine == 2, "kategori tak dikenal: error line 2");
+    check(state, target.count() == 1 && target.idExists(99), "kategori tak dikenal: data aktif tidak berubah");
+    std::remove(categoryPath.c_str());
+}
+
 void testHistoryScenario(TestState& state) {
     HistoryStack history;
     LinkedList list;
@@ -320,6 +349,7 @@ int main() {
     testSaveEmptyList(state);
     testEscapingAndSaveError(state);
     testLoadErrors(state);
+    testLoadCorruptRows(state);
     testHistoryScenario(state);
     std::cout << "\nRingkasan: " << state.passed << " PASS, " << state.failed << " FAIL\n";
     return state.failed == 0 ? 0 : 1;

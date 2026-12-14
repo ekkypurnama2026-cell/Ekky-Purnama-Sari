@@ -36,6 +36,12 @@
 [PASS] save list kosong: file dibuat
 [PASS] load file hanya header: ditolak (tanpa record)
 [PASS] load file hanya header: error line 2
+[PASS] save escaping: berhasil
+[PASS] load escaping: berhasil
+[PASS] load escaping: 1 record
+[PASS] load escaping: nama dengan koma/kutip utuh
+[PASS] save path invalid: gagal
+[PASS] save path invalid: pesan error ada
 [PASS] file tidak ada: gagal
 [PASS] file tidak ada: data aktif tidak berubah
 [PASS] file kosong: gagal
@@ -50,6 +56,12 @@
 [PASS] field kurang: gagal
 [PASS] field kurang: error line 2
 [PASS] field kurang: data aktif tidak berubah
+[PASS] kutip rusak: gagal
+[PASS] kutip rusak: error line 2
+[PASS] kutip rusak: data aktif tidak berubah
+[PASS] kategori tak dikenal: gagal
+[PASS] kategori tak dikenal: error line 2
+[PASS] kategori tak dikenal: data aktif tidak berubah
 [PASS] history: push ADD
 [PASS] history: push UPDATE
 [PASS] history: push DELETE
@@ -65,4 +77,4 @@
 [PASS] undo 3: ID 3 tidak ada
 [PASS] history kosong setelah undo semua
 
-Ringkasan: 66 PASS, 0 FAIL
+Ringkasan: 78 PASS, 0 FAIL
