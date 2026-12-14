@@ -1,7 +1,7 @@
 # PROGRESS — K01 Pengelolaan Data Penerima Beasiswa
 
-> **Terakhir diperbarui:** Tahap 06 (susulan setelah tahap 10)
-> **Status keseluruhan:** Tahap 01–06 dan 09 selesai (dengan bukti); tahap 10 teruji sebagian dan **BLOCKED** oleh tahap 07–08; tahap 07–08, 11–12 belum dimulai.
+> **Terakhir diperbarui:** Tahap 07
+> **Status keseluruhan:** Tahap 01–07 dan 09 selesai (dengan bukti); tahap 10 teruji sebagian dan **BLOCKED** oleh tahap 08; tahap 08, 11–12 belum dimulai.
 > **Model/provider:** Big Pickle via OpenCode (hanya).
 > **Status publikasi:** `PUBLISH_BLOCKED` — belum ada persetujuan eksplisit dan belum diminta.
 > **Catatan sumber:** Tidak ada workbook data dictionary terpisah di workspace; spesifikasi K01 dari Prompt 01 dipakai sebagai sumber.
@@ -16,10 +16,10 @@
 | 04 | Pointer, linked list, CRUD | **PASS** | `src/candidate.h`, `src/linked_list.*`, `src/csv_loader.*`, `tools/test_linked_list.cpp`, fixture, `docs/linked_list.md`; build + 79 test + ASan/UBSan lolos. |
 | 05 | Sorting, searching, call stack | **PASS** | `src/ranking.*`, `src/search.*`, `tools/test_algorithms.cpp`, `docs/algorithm_notes.md`; build + 34 test + ASan/UBSan lolos. |
 | 06 | Implementasi formula M1 (Ekonomi/E) | **PASS** | `src/m1.*`, `tools/test_m1.cpp`, `docs/m1_method.md`; build + 86 test + ASan/UBSan lolos; 30 record E valid. |
-| 07 | Implementasi formula M2 (Prestasi/P dan Pemerataan/R) | NOT STARTED | — |
+| 07 | Implementasi formula M2 (Prestasi/P dan Pemerataan/R) | **PASS** | `src/m2.*`, `tools/test_m2.cpp`, `docs/m2_method.md`; build + 140 test + ASan/UBSan lolos; 30 record P/R valid; kuantil wilayah teruji. |
 | 08 | Integrasi M1/M2, skor akhir, menu | NOT STARTED | — |
 | 09 | Stack, riwayat, file handling | **PASS** | `src/history_stack.*`, save/load CSV + escaping, load transactional, `tools/test_stack_filehandling.cpp`, `docs/stack_filehandling.md`; build + 78 test + ASan/UBSan lolos. |
-| 10 | Pengujian fungsional dan algoritma | **PARTIAL / BLOCKED** | `docs/test_plan.md`, `tools/test_stage10.cpp`; 214 assert PASS. M1 kini tersedia (tahap 06); M2/formula/status/menu masih NOT RUN karena tahap 07–08 belum ada. |
+| 10 | Pengujian fungsional dan algoritma | **PARTIAL / BLOCKED** | `docs/test_plan.md`, `tools/test_stage10.cpp`; 214 assert PASS. M1 dan M2 kini tersedia (tahap 06–07); formula/status/menu masih NOT RUN karena tahap 08 belum ada. |
 | 11 | Validasi, statistik, sensitivitas | NOT STARTED | — |
 | 12 | Dokumentasi, demo, audit final | NOT STARTED | — |
 
@@ -352,6 +352,69 @@ ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_m1_asan
 
 ### Langkah berikutnya
 - Menunggu instruksi eksplisit pengguna untuk Tahap 07 (`07_implementasi_m2 (1).md`). Jangan lanjut otomatis.
+
+---
+
+## Tahap 07 — Implementasi Formula M2 (Prestasi/P dan Pemerataan/R)
+
+**Status:** PASS (untuk lingkup tahap 07)
+**Tanggal:** Tahap 07
+
+### Pekerjaan yang dilakukan
+- Membaca `07_implementasi_m2 (1).md`, `PROJECT_SPEC.md` (rubrik P/R, kuantil wilayah), `docs/design.md` Bagian 3.2–3.4, `src/candidate.h`, dan `src/linked_list.h`.
+- Mengimplementasikan `src/m2.h`/`src/m2.cpp`:
+  - P: `scoreIpk` (`IPK/4*100`), `scorePrestasi`, `scoreKontribusi`, `calculateP`, `applyP`.
+  - R: `scoreGenerasiPertama`, `scoreBelumPernahBeasiswa`, `buildWilayahTable`, `wilayahScoreForLevel`, `calculateR`, `applyR`.
+  - `WilayahTable` menghitung frekuensi wilayah tidak kosong dari seluruh record, mengelompokkan tingkat frekuensi unik secara manual (insertion sort), lalu memetakan kuantil 100/50/0.
+  - Bobot P 40/40/20 dan R 40/30/30, total 100% dijaga `static_assert`.
+  - Status: kosong/`TIDAK_DIKETAHUI` -> `DATA_INCOMPLETE`; IPK di luar 0–4 atau kategori tak dikenal -> `INVALID`; `INVALID` mengalahkan `DATA_INCOMPLETE`; skor non-VALID `NaN`.
+- Menulis `tools/test_m2.cpp` (kuantil 1–7 tingkat, tabel wilayah, tie frekuensi, wilayah kosong, seluruh batas IPK/kategori, status, contoh manual, integrasi 30 record).
+- Menulis `docs/m2_method.md` (formula, bobot, kuantil, status, contoh hitung, asumsi, batasan, bukti).
+
+### File dibuat/diubah
+- Dibuat: `src/m2.h`, `src/m2.cpp`
+- Dibuat: `tools/test_m2.cpp`
+- Dibuat: `docs/m2_method.md`
+- Dibuat: `docs/stage07_build.log`, `docs/stage07_test.log`, `docs/stage07_asan_build.log`, `docs/stage07_asan_test.log`
+- Diubah: `PROGRESS.md`
+- Artefak build lokal (tidak di-commit): `test_m2`, `test_m2_asan`
+
+### Perintah yang dijalankan
+```bash
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/m2.cpp tools/test_m2.cpp -o test_m2
+./test_m2
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/m2.cpp tools/test_m2.cpp -o test_m2_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_m2_asan
+```
+
+### Hasil aktual
+- Build: **PASS** (`BUILD_EXIT=0`, tanpa warning/error).
+- Unit test: **PASS** (`TEST_EXIT=0`, `140 PASS, 0 FAIL`).
+- Build ASan/UBSan: **PASS** (`ASAN_BUILD_EXIT=0`).
+- Test ASan/UBSan + leak: **PASS** (`ASAN_TEST_EXIT=0`, `140 PASS, 0 FAIL`, tanpa leak/UB).
+- Contoh manual: P = 55.0; R = 80.0; P minimum 0, maksimum 100; R minimum 0, maksimum 100.
+- Kuantil wilayah dataset: REGION_01 (9) = 0; REGION_02 (7) = 0; REGION_03 (5) = 50; REGION_04 (4) = 50; REGION_05 (3) = 100; REGION_06 (2) = 100.
+- Integrasi dataset: 30 record P dan R valid; skor 0–100; agregasi P/R konsisten dengan bobot.
+- Catatan: M2 tidak memiliki indikator COST, ordinal 0–4, atau normalisasi min–maks `max==min`; aturan tersebut tetap diimplementasikan dan diuji pada M1. Kasus `max==min` M2 tidak berlaku.
+
+### Masalah / asumsi terbuka
+1. Asumsi #1 pita pendapatan M1 masih menunggu persetujuan dosen.
+2. Loader CSV belum menerima seluruh nilai `TIDAK_DIKETAHUI`; penanganan status semantik penuh menunggu tahap 08. Unit test M2 menguji lewat `Candidate` langsung.
+3. M2 belum digabung dengan E; formula akhir `S`, ranking final, dan menu belum dibuat (tahap 08).
+4. Artefak build lokal tidak di-commit.
+
+### Acceptance criteria tahap 07
+- [x] Modul M2 (P dan R) sesuai indikator, bobot, satuan, arah, dan rubrik.
+- [x] Turunan indikator memakai variabel sumber yang tepat; rumus dan unit didokumentasikan.
+- [x] Kategori/boolean memakai peta eksplisit; normalisasi yang tidak relevan dicatat; kasus `max==min` dan ordinal tetap tercakup di M1.
+- [x] Skor tidak dihitung bila indikator wajib kosong/tidak valid; status non-VALID memakai `NaN`.
+- [x] M2 dihitung dari `(bobot/100 x skor indikator)`; total bobot P dan R masing-masing 100%.
+- [x] Unit test batas, kategori, nilai ekstrem sah, pembagian nol/kuantil, dan contoh manual.
+- [x] `docs/m2_method.md` dibuat.
+- [ ] Persetujuan asumsi terbuka — menunggu keputusan dosen.
+
+### Langkah berikutnya
+- Menunggu instruksi eksplisit pengguna untuk Tahap 08 (`08_integrasi_menu (1).md`). Jangan lanjut otomatis.
 
 ---
 

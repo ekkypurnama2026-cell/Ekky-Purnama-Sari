@@ -1,0 +1,142 @@
+[PASS] kuantil 1 level, indeks 0
+[PASS] kuantil 2 level, indeks 0
+[PASS] kuantil 2 level, indeks 1
+[PASS] kuantil 3 level, indeks 0
+[PASS] kuantil 3 level, indeks 1
+[PASS] kuantil 3 level, indeks 2
+[PASS] kuantil 4 level, indeks 0
+[PASS] kuantil 4 level, indeks 1
+[PASS] kuantil 4 level, indeks 2
+[PASS] kuantil 4 level, indeks 3
+[PASS] kuantil 5 level, indeks 0
+[PASS] kuantil 5 level, indeks 1
+[PASS] kuantil 5 level, indeks 2
+[PASS] kuantil 5 level, indeks 3
+[PASS] kuantil 5 level, indeks 4
+[PASS] kuantil 6 level, indeks 0
+[PASS] kuantil 6 level, indeks 1
+[PASS] kuantil 6 level, indeks 2
+[PASS] kuantil 6 level, indeks 3
+[PASS] kuantil 6 level, indeks 4
+[PASS] kuantil 6 level, indeks 5
+[PASS] kuantil 7 level, indeks 0
+[PASS] kuantil 7 level, indeks 1
+[PASS] kuantil 7 level, indeks 2
+[PASS] kuantil 7 level, indeks 3
+[PASS] kuantil 7 level, indeks 4
+[PASS] kuantil 7 level, indeks 5
+[PASS] kuantil 7 level, indeks 6
+[PASS] kuantil 0 level = NaN
+[PASS] kuantil indeks negatif = NaN
+[PASS] kuantil indeks di luar = NaN
+[PASS] tabel: satu level frekuensi memuat 3 wilayah
+[PASS] tabel: satu level A = 50
+[PASS] tabel: satu level B = 50
+[PASS] tabel: satu level C = 50
+[PASS] tabel: frekuensi A = 1
+[PASS] tabel: dua level terendah = 100
+[PASS] tabel: dua level tertinggi = 0
+[PASS] tabel: tiga level A = 100
+[PASS] tabel: tiga level B = 50
+[PASS] tabel: tiga level C = 0
+[PASS] tabel: empat level A = 100
+[PASS] tabel: empat level B = 50
+[PASS] tabel: empat level C = 50
+[PASS] tabel: empat level D = 0
+[PASS] tabel: enam level F2 = 100
+[PASS] tabel: enam level F3 = 100
+[PASS] tabel: enam level F4 = 50
+[PASS] tabel: enam level F5 = 50
+[PASS] tabel: enam level F7 = 0
+[PASS] tabel: enam level F9 = 0
+[PASS] tabel: frekuensi sama mendapat skor sama
+[PASS] tabel: tie frekuensi terendah = 100
+[PASS] tabel: tie frekuensi tertinggi = 0
+[PASS] tabel: wilayah kosong tidak dihitung
+[PASS] tabel: wilayah kosong tidak ditemukan
+[PASS] tabel: wilayah valid tetap dihitung
+[PASS] tabel: urutan wilayah tidak mengubah skor
+[PASS] IPK 0 = 0
+[PASS] IPK 2 = 50
+[PASS] IPK 3.5 = 87.5
+[PASS] IPK 4 = 100
+[PASS] IPK 4 valid
+[PASS] IPK negatif invalid
+[PASS] IPK > 4 invalid
+[PASS] IPK NaN invalid
+[PASS] prestasi tidak ada = 0
+[PASS] prestasi institusi = 25
+[PASS] prestasi universitas = 50
+[PASS] prestasi provinsi = 75
+[PASS] prestasi nasional = 100
+[PASS] prestasi kosong incomplete
+[PASS] prestasi tak dikenal invalid
+[PASS] kontribusi rendah = 0
+[PASS] kontribusi sedang = 50
+[PASS] kontribusi tinggi = 100
+[PASS] kontribusi kosong incomplete
+[PASS] kontribusi tak dikenal invalid
+[PASS] P manual valid
+[PASS] P manual skor IPK = 87.5
+[PASS] P manual skor prestasi = 25
+[PASS] P manual skor kontribusi = 50
+[PASS] P manual = 55.0
+[PASS] P minimum = 0
+[PASS] P maksimum = 100
+[PASS] P: INVALID mengalahkan DATA_INCOMPLETE
+[PASS] P non-valid: semua skor NaN
+[PASS] P: prestasi kosong incomplete
+[PASS] P incomplete: skor NaN
+[PASS] applyP valid mengembalikan true
+[PASS] applyP menulis skor P
+[PASS] applyP tidak mengubah status valid
+[PASS] applyP invalid mengembalikan false
+[PASS] applyP menandai INVALID
+[PASS] applyP menulis alasan status
+[PASS] applyP incomplete pada record invalid mengembalikan false
+[PASS] applyP tidak menurunkan INVALID menjadi incomplete
+[PASS] generasi YA = 100
+[PASS] generasi TIDAK = 0
+[PASS] generasi tidak diketahui incomplete
+[PASS] generasi kosong incomplete
+[PASS] generasi tak dikenal invalid
+[PASS] belum pernah = 100
+[PASS] pernah = 0
+[PASS] riwayat tidak diketahui incomplete
+[PASS] riwayat kosong incomplete
+[PASS] riwayat tak dikenal invalid
+[PASS] R manual valid
+[PASS] R manual skor wilayah = 50
+[PASS] R manual skor generasi = 100
+[PASS] R manual skor belum = 100
+[PASS] R manual = 80.0
+[PASS] R manual frekuensi wilayah = 2
+[PASS] R minimum = 0
+[PASS] R maksimum = 100
+[PASS] R: wilayah kosong incomplete
+[PASS] R incomplete: skor NaN
+[PASS] R: wilayah di luar tabel invalid
+[PASS] R: generasi tidak diketahui incomplete
+[PASS] R generasi incomplete: skor NaN
+[PASS] R: INVALID mengalahkan DATA_INCOMPLETE
+[PASS] applyR valid mengembalikan true
+[PASS] applyR menulis skor R
+[PASS] applyR menulis frekuensi wilayah
+[PASS] applyR incomplete mengembalikan false
+[PASS] applyR menandai incomplete
+[PASS] applyR incomplete pada record invalid mengembalikan false
+[PASS] applyR tidak menurunkan INVALID
+[PASS] dataset: load 30 record
+[PASS] dataset: enam wilayah unik
+[PASS] dataset: REGION_01 frekuensi 9 skor 0
+[PASS] dataset: REGION_02 frekuensi 7 skor 0
+[PASS] dataset: REGION_03 frekuensi 5 skor 50
+[PASS] dataset: REGION_04 frekuensi 4 skor 50
+[PASS] dataset: REGION_05 frekuensi 3 skor 100
+[PASS] dataset: REGION_06 frekuensi 2 skor 100
+[PASS] dataset: seluruh 30 record P dan R valid
+[PASS] dataset: skor P dan R berada pada 0..100
+[PASS] dataset: agregasi P konsisten dengan bobot
+[PASS] dataset: agregasi R konsisten dengan bobot
+
+Ringkasan: 140 PASS, 0 FAIL
