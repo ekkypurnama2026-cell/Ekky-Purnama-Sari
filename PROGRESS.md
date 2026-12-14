@@ -1,7 +1,7 @@
 # PROGRESS — K01 Pengelolaan Data Penerima Beasiswa
 
-> **Terakhir diperbarui:** Tahap 10
-> **Status keseluruhan:** Tahap 01–10 selesai (dengan bukti); Tahap 10 diverifikasi ulang dari source saat ini, termasuk item yang dulu BLOCKED oleh tahap 08. Tahap 11–12 belum dimulai.
+> **Terakhir diperbarui:** Tahap 11
+> **Status keseluruhan:** Tahap 01–11 selesai (dengan bukti); Tahap 11 diverifikasi dari source dan dataset saat ini. Tahap 12 belum dimulai.
 > **Model/provider:** Big Pickle via OpenCode (hanya).
 > **Status publikasi:** `PUBLISH_BLOCKED` — belum ada persetujuan eksplisit dan belum diminta.
 > **Catatan sumber:** Tidak ada workbook data dictionary terpisah di workspace; spesifikasi K01 dari Prompt 01 dipakai sebagai sumber.
@@ -20,7 +20,7 @@
 | 08 | Integrasi M1/M2, skor akhir, menu | **PASS** | `src/scoring.*`, `src/menu.*`, `src/main.cpp`, `tools/test_integration.cpp`, `docs/integration_menu.md`; build + 79 test + ASan/UBSan lolos; smoke 30 record VALID. |
 | 09 | Stack, riwayat, file handling | **PASS** | `src/history_stack.*`, save/load CSV + escaping, load transactional, `tools/test_stack_filehandling.cpp`, `docs/stack_filehandling.md`; diverifikasi ulang: build + 78 test normal + 78 test ASan/UBSan lolos. |
 | 10 | Pengujian fungsional dan algoritma | **PASS** | `docs/test_plan.md`, `tools/test_stage10.cpp`; 266 assert normal + 266 assert ASan/UBSan PASS, 0 FAIL. M1/M2/formula/status/menu kini teruji; T10-52 N/A (tahap 12). |
-| 11 | Validasi, statistik, sensitivitas | NOT STARTED | — |
+| 11 | Validasi, statistik, sensitivitas | **PASS** | `tools/validate_stage11.cpp`, `docs/validation_report.md`, log; 29/29 pemeriksaan normal + 29/29 ASan/UBSan PASS, 0 FAIL. |
 | 12 | Dokumentasi, demo, audit final | NOT STARTED | — |
 
 ---
@@ -615,3 +615,64 @@ ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage
 
 ### Langkah berikutnya
 - Menunggu instruksi eksplisit pengguna untuk Tahap 11. Jangan lanjut otomatis.
+
+---
+
+## Tahap 11 — Validasi, Statistik, dan Sensitivitas
+
+**Status:** PASS (untuk lingkup tahap 11)
+**Tanggal:** Tahap 11
+
+### Pekerjaan yang dilakukan
+- Membaca `11_validasi_sensitivitas (1).md`, `00_README (3).md`, `AGENTS.md`, `PROJECT_SPEC.md`, dan state progres sebelum mengubah file.
+- Membaca source/header terkait (`candidate.h`, `csv_loader.*`, `m1.*`, `m2.*`, `scoring.*`, `ranking.*`) serta `docs/data_dictionary.md`, `docs/m1_method.md`, dan `docs/m2_method.md`.
+- Membuat validator C++17 `tools/validate_stage11.cpp` tanpa Python: memuat CSV 30 record, memeriksa header/field/tipe/rentang/kategori/ID unik/metadata, menjalankan klasifikasi status, memverifikasi agregasi E/P/R dan formula akhir, memeriksa rubrik turunan, normalisasi `max==min`/`max<min`, outlier IQR, tie ID 11/12, dan ranking VALID.
+- Menambahkan statistik deskriptif min/max/mean/median/Q1/Q3 serta frekuensi kategori, dan ringkasan skor E/P/R/S.
+- Menambahkan analisis sensitivitas sebagai skenario WHAT-IF terpisah dengan bobot berjumlah 100%; bobot baseline tidak diubah.
+- Membuat `docs/validation_report.md` dengan hasil aktual, temuan, keterbatasan, dan rekomendasi.
+- Menjalankan build normal dan ASan/UBSan dengan `-Wall -Wextra -pedantic`; menyimpan log ringkas ke file.
+- Tidak menyentuh tahap 12, tidak mengubah rumus/bobot/dataset, tidak commit/push, dan tidak mengubah pengaturan publikasi.
+
+### File dibuat/diubah
+- Dibuat: `tools/validate_stage11.cpp`
+- Dibuat: `docs/stage11_validate.log`
+- Dibuat: `docs/stage11_asan_validate.log`
+- Dibuat: `docs/validation_report.md`
+- Diubah: `PROGRESS.md`
+- Artefak build lokal (tidak di-commit): `validate_stage11`, `validate_stage11_asan`
+
+### Perintah yang dijalankan
+```bash
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/scoring.cpp tools/validate_stage11.cpp -o validate_stage11
+./validate_stage11 > docs/stage11_validate.log 2>&1
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/scoring.cpp tools/validate_stage11.cpp -o validate_stage11_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./validate_stage11_asan > docs/stage11_asan_validate.log 2>&1
+git status --short
+```
+
+### Hasil aktual
+- Build normal: **PASS** (exit 0, tanpa warning/error dengan `-Wall -Wextra -pedantic`).
+- Validator normal: **PASS** (`BUILD_AND_RUN_EXIT=0`, `SUMMARY checks=29 pass=29 fail=0`).
+- Build ASan/UBSan: **PASS** (exit 0, tanpa warning/error).
+- Validator ASan/UBSan + leak detection: **PASS** (`ASAN_BUILD_AND_RUN_EXIT=0`, `SUMMARY checks=29 pass=29 fail=0`, tanpa leak/UB terdeteksi).
+- Dataset: tepat 30 record, 30 ID unik, `SYNTHETIC`, seed 42, 30 `VALID`, 0 `DATA_INCOMPLETE`, 0 `INVALID`.
+- Statistik: pendapatan min 400000/max 4000001/mean 1481666.833333; IPK min 0/max 4/mean 2.949333; E mean 54.5; P mean 54.493333; R mean 37.666667; S min 29/max 90/mean 51.131333.
+- Outlier IQR: pendapatan 2 tinggi; IPK 1 rendah; E/P/R/S 0. Sesuai edge case generator, bukan anomali data nyata.
+- Normalisasi: `max == min` → 50; `max < min` → NaN; tidak ada skor NaN/INF pada dataset; tidak ada pembagian nol yang diam-diam menjadi 0.
+- Formula: agregasi E/P/R dan `S = 0.50E + 0.30P + 0.20R` konsisten; bobot baseline tidak diubah.
+- Tie: ID 11 dan 12 memiliki indikator identical dan skor identical; ranking deterministik.
+- Sensitivitas WHAT-IF: BASELINE, E60P25R15, E40P35R25, dan EQUAL top-3 = 1,30,13; E40P20R40 top-3 = 1,13,30. Hanya skenario aritmetik terpisah.
+- `git status --short` sebelum akhir tahap menunjukkan file tahap 11 belum di-commit; sesuai aturan tanpa persetujuan commit.
+
+### Masalah yang ditemukan dan diperbaiki
+- Build pertama gagal karena `classifyCandidate` membutuhkan `std::string&`, sedangkan driver mengirim temporary string. Driver diperbaiki memakai variabel `classifyReason`, lalu build dijalankan ulang.
+- Pemeriksaan `max < min` pada awalnya ikut mengharuskan `normalizeBenefit(8,7,7)` NaN, padahal fungsi memang menetapkan 50 untuk semua nilai saat `max == min`. Ekspektasi driver diperbaiki menjadi hanya menguji Kasus `max == min` → 50; build/run diulang dan lolos.
+
+### Batasan
+- Hasil hanya untuk 30 data sintetis seed 42; bukan validitas empiris, fairness, diagnosis, keamanan, atau standar profesional.
+- Skenario sensitivitas hanya mengubah bobot akhir E/P/R, bukan rubrik indikator atau kuantil wilayah.
+- Validator memakai modul aplikasi yang sama, sehingga membuktikan konsistensi implementasi terhadap spesifikasi simulasi, bukan kebenaran kebijakan nyata.
+- Publikasi masih `PUBLISH_BLOCKED`; tahap 12 belum dikerjakan.
+
+### Langkah berikutnya
+- Menunggu instruksi eksplisit pengguna untuk Tahap 12. Jangan lanjut otomatis.

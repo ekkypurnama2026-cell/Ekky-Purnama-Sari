@@ -1,0 +1,75 @@
+[PASS] V11-01 CSV loader menerima dataset
+[PASS] V11-02 tepat 30 record
+[PASS] V11-03 jumlah node linked list 30
+[PASS] V11-04 status 30 VALID, 0 DATA_INCOMPLETE, 0 INVALID
+[PASS] V11-05 ID unik
+[PASS] V11-06 metadata SYNTHETIC, seed 42, field wajib hadir
+[PASS] V11-07 tipe dan rentang numerik sah
+[PASS] V11-08 kategori sah dan tidak ada angka default diam-diam
+[PASS] V11-09 distribusi kategori sesuai data dictionary
+[PASS] V11-10 frekuensi pita pendapatan, tanggungan, dan batas IPK sesuai data dictionary
+[PASS] V11-11 seluruh skor finite (tidak NaN/INF)
+[PASS] V11-12 skor modul dan akhir berada pada 0..100
+[PASS] V11-13 agregasi E/P/R sesuai bobot modul
+[PASS] V11-14 formula akhir 0.50E+0.30P+0.20R konsisten
+[PASS] V11-15 skor turunan cocok dengan perhitungan ulang
+[PASS] V11-16 rubrik indikator eksplisit konsisten
+[PASS] V11-17 batas pita pendapatan 500000/500001/4000000/4000001 benar
+[PASS] V11-18 max==min => 50; min>max => NaN
+[PASS] V11-19 pembagian nol dinormalisasi ke NaN, bukan 0
+[PASS] V11-20 pasangan tie ID 11/12 identik dan skor sama
+[PASS] V11-21 enam wilayah dengan total 30 record
+[PASS] V11-22 ranking hanya memuat 30 record VALID
+[PASS] V11-23 urutan ranking deterministik sesuai tie-break
+STAT pendapatan min=400000.000000 max=4000001.000000 mean=1481666.833333 median=1150000.000000 q1=900000.000000 q3=1875000.000000 outlier_low=0 outlier_high=2
+STAT tanggungan min=0.000000 max=7.000000 mean=3.000000 median=3.000000 q1=1.000000 q3=4.000000 outlier_low=0 outlier_high=0
+STAT ipk min=0.000000 max=4.000000 mean=2.949333 median=3.055000 q1=2.585000 q3=3.500000 outlier_low=1 outlier_high=0
+STAT E min=23.000000 max=88.000000 mean=54.500000 median=52.750000 q1=43.500000 q3=67.250000 outlier_low=0 outlier_high=0
+STAT P min=20.000000 max=100.000000 mean=54.493333 median=55.700000 q1=34.950000 q3=73.125000 outlier_low=0 outlier_high=0
+STAT R min=0.000000 max=100.000000 mean=37.666667 median=35.000000 q1=0.000000 q3=60.000000 outlier_low=0 outlier_high=0
+STAT S min=29.000000 max=90.000000 mean=51.131333 median=45.805000 q1=36.125000 q3=62.282500 outlier_low=0 outlier_high=0
+FREQ wilayah REGION_04=4
+FREQ wilayah REGION_06=2
+FREQ wilayah REGION_02=7
+FREQ wilayah REGION_03=5
+FREQ wilayah REGION_05=3
+FREQ wilayah REGION_01=9
+FREQ pendapatan_band BAND_1=3
+FREQ pendapatan_band BAND_2=8
+FREQ pendapatan_band BAND_3=8
+FREQ pendapatan_band BAND_4=7
+FREQ pendapatan_band BAND_5=3
+FREQ pendapatan_band BAND_6=1
+FREQ kondisi_rumah TIDAK_LAYAK_DARURAT=7
+FREQ kondisi_rumah SEDERHANA_SEMI_PERMANEN=11
+FREQ kondisi_rumah PERMANEN_LAYAK=12
+FREQ aset TIDAK_ADA=11
+FREQ aset TERBATAS=9
+FREQ aset MEMADAI=10
+FREQ bantuan_sosial MENERIMA=14
+FREQ bantuan_sosial TIDAK_MENERIMA=16
+FREQ prestasi NASIONAL_INTERNASIONAL=5
+FREQ prestasi PROVINSI=3
+FREQ prestasi UNIVERSITAS_KABUPATEN=7
+FREQ prestasi INSTITUSI_PRODI=4
+FREQ prestasi TIDAK_ADA=11
+FREQ kontribusi TINGGI=8
+FREQ kontribusi SEDANG=12
+FREQ kontribusi RENDAH=10
+FREQ generasi_pertama YA=13
+FREQ generasi_pertama TIDAK=17
+FREQ belum_pernah_beasiswa BELUM_PERNAH=12
+FREQ belum_pernah_beasiswa PERNAH=18
+STAT skor_wilayah min=0.000000 max=100.000000 mean=31.666667 median=0.000000 q1=0.000000 q3=50.000000 outlier_low=0 outlier_high=0
+[PASS] V11-24 bobot skenario BASELINE berjumlah 100%
+SCENARIO BASELINE top3=1,30,13
+[PASS] V11-24 bobot skenario WHATIF_E60P25R15 berjumlah 100%
+SCENARIO WHATIF_E60P25R15 top3=1,30,13
+[PASS] V11-24 bobot skenario WHATIF_E40P35R25 berjumlah 100%
+SCENARIO WHATIF_E40P35R25 top3=1,30,13
+[PASS] V11-24 bobot skenario WHATIF_E40P20R40 berjumlah 100%
+SCENARIO WHATIF_E40P20R40 top3=1,13,30
+[PASS] V11-24 bobot skenario WHATIF_EQUAL berjumlah 100%
+SCENARIO WHATIF_EQUAL top3=1,30,13
+[PASS] V11-25 bobot baseline tidak diubah dan berjumlah 100%
+SUMMARY checks=29 pass=29 fail=0
