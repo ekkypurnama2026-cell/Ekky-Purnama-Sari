@@ -1,13 +1,1 @@
-STATUS: DEPLOY_BLOCKED / NOT VERIFIED
-URL: NOT VERIFIED
-
-Alasan:
-- Belum ada persetujuan eksplisit dari pemilik untuk mempublikasikan repository sebagai public dan menerbitkan demo melalui GitHub Pages.
-- Sesuai AGENTS.md dan prompt tahap 12, tidak ada commit, push, perubahan visibility, atau aktivasi GitHub Pages tanpa persetujuan tertulis eksplisit.
-- Karena deployment belum dijalankan dan belum diverifikasi, tidak ada URL aktif yang dapat dicantumkan.
-- File statis demo sudah disiapkan di web/ dan salinan docs/, tetapi keberadaan file bukan bukti deployment.
-
-Tindakan yang diperlukan:
-- Berikan persetujuan eksplisit untuk publikasi dan Pages.
-- Lakukan audit akhir, commit/push jika disetujui, aktifkan Pages dari folder /docs pada branch yang benar, tunggu deployment nyata, lalu uji URL tanpa login.
-- Isi file ini dengan URL resmi hasil konfigurasi GitHub Pages hanya jika benar-benar aktif dan lolos uji tanpa login.
+https://ekkypurnama2026-cell.github.io/Ekky-Purnama-Sari/
