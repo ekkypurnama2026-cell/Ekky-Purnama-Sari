@@ -1,8 +1,8 @@
 # Test Plan dan Bukti Pengujian — Tahap 10
 
 > **Kelompok:** K01 — Pengelolaan Data Penerima Beasiswa
-> **Lingkup:** pengujian fungsional dan algoritma untuk modul yang sudah ada (tahap 03–05 dan 09).
-> **Status hasil:** 214 assert **PASS**, 0 **FAIL**; pengujian M1/M2/formula/status **NOT RUN** karena tahap 06–08 belum diimplementasikan.
+> **Lingkup:** pengujian fungsional dan algoritma untuk modul tahap 03–05, 08, dan 09.
+> **Status hasil:** 266 assert **PASS** normal dan 266 assert **PASS** ASan/UBSan, 0 **FAIL**; T10-01..T10-51 PASS, T10-52 `NOT APPLICABLE` (tahap 12).
 > **Sifat data:** sintetis, 30 record, seed 42. Hasil bukan bukti empiris/kebijakan resmi.
 
 ## 1. Lingkungan dan build bersih
@@ -11,33 +11,33 @@
 |---|---|
 | Compiler | `g++` (C++17) |
 | Flag | `-std=c++17 -Wall -Wextra -pedantic` |
-| Sanitizer (test dataset) | `-fsanitize=address,undefined -fno-omit-frame-pointer -g` |
+| Sanitizer (semua suite) | `-fsanitize=address,undefined -fno-omit-frame-pointer -g` |
 | Working dir | root repository |
-| Log build | `docs/stage10_build.log` |
+| Log build normal | `docs/stage10_build.log` |
+| Log build ASan | `docs/stage10_asan_build.log` |
 
-Build bersih dijalankan ulang untuk empat binary uji. Hasil aktual: **PASS** (`BUILD_EXIT=0`, log hanya berisi `BUILD OK`, tanpa warning/error).
+Build bersih dijalankan ulang untuk empat binary uji normal dan empat binary uji ASan/UBSan. Hasil aktual: **PASS** (seluruh `*_BUILD_EXIT=0`, tanpa warning/error; binary ditulis ke `/tmp/opencode`).
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_linked_list.cpp -o test_linked_list
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/search.cpp tools/test_algorithms.cpp -o test_algorithms
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o test_stack_filehandling
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_stage10.cpp -o test_stage10
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_linked_list.cpp -o /tmp/opencode/stage10_test_linked_list
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/search.cpp tools/test_algorithms.cpp -o /tmp/opencode/stage10_test_algorithms
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o /tmp/opencode/stage10_test_stack
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/search.cpp src/scoring.cpp src/menu.cpp tools/test_stage10.cpp -o /tmp/opencode/stage10_test_stage10
 ```
 
 ## 2. Ringkasan hasil per suite
 
-| Suite | Log | Hasil aktual |
-|---|---|---|
-| Linked list, CRUD, load/error | `docs/stage10_test_linked_list.log` | 79 PASS, 0 FAIL |
-| Sorting, searching, ranking | `docs/stage10_test_algorithms.log` | 34 PASS, 0 FAIL |
-| Stack, riwayat, save/load CSV | `docs/stage10_test_stack.log` | 78 PASS, 0 FAIL |
-| Dataset, batas, tie (baru) | `docs/stage10_test_dataset.log` | 23 PASS, 0 FAIL |
-| Dataset + ASan/UBSan/leak | `docs/stage10_asan_dataset.log` | 23 PASS, 0 FAIL, tanpa leak/UB |
-| **Total assert dijalankan** | — | **214 PASS, 0 FAIL** |
+| Suite | Log normal | Hasil normal | Log ASan | Hasil ASan |
+|---|---|---|---|---|
+| Linked list, CRUD, load/error | `docs/stage10_test_linked_list.log` | 79 PASS, 0 FAIL | `docs/stage10_asan_linked_list.log` | 79 PASS, 0 FAIL |
+| Sorting, searching, ranking | `docs/stage10_test_algorithms.log` | 34 PASS, 0 FAIL | `docs/stage10_asan_algorithms.log` | 34 PASS, 0 FAIL |
+| Stack, riwayat, save/load CSV | `docs/stage10_test_stack.log` | 78 PASS, 0 FAIL | `docs/stage10_asan_stack.log` | 78 PASS, 0 FAIL |
+| Dataset, batas, tie, M1/M2, formula, status, menu | `docs/stage10_test_dataset.log` | 75 PASS, 0 FAIL | `docs/stage10_asan_dataset.log` | 75 PASS, 0 FAIL |
+| **Total assert dijalankan** | — | **266 PASS, 0 FAIL** | — | **266 PASS, 0 FAIL** |
 
 ## 3. Test plan dan hasil
 
-Kolom **Status** hanya berisi `PASS` bila perintah benar-benar dijalankan. `NOT RUN` dipakai untuk modul yang belum ada.
+Kolom **Status** hanya berisi `PASS` bila perintah benar-benar dijalankan. `NOT APPLICABLE` dipakai untuk item yang menjadi lingkup tahap berikutnya.
 
 ### 3.1 Build dan dataset
 
@@ -106,34 +106,40 @@ Kolom **Status** hanya berisi `PASS` bila perintah benar-benar dijalankan. `NOT 
 
 | ID | Tujuan | Prasyarat | Input | Expected | Actual | Status |
 |---|---|---|---|---|---|---|
-| T10-44 | Skor indikator M1-Ekonomi | Implementasi M1 | 30 record + rubrik E | Skor tiap indikator + agregasi E | Belum ada modul M1 | **NOT RUN — BLOCKED (tahap 06)** |
-| T10-45 | Skor indikator M2-Prestasi | Implementasi M2 | Rubrik P | Skor P + agregasi | Belum ada modul P | **NOT RUN — BLOCKED (tahap 07)** |
-| T10-46 | Skor indikator M2-Pemerataan | Implementasi M2 | Frekuensi wilayah + rubrik R | Kuantil wilayah + agregasi R | Belum ada modul R | **NOT RUN — BLOCKED (tahap 07)** |
-| T10-47 | Formula akhir `S=0.50E+0.30P+0.20R` | M1/M2 terintegrasi | E, P, R valid | S dihitung, tampil 2 desimal | Belum ada integrasi | **NOT RUN — BLOCKED (tahap 08)** |
-| T10-48 | Data tidak lengkap | Klasifikasi status | `TIDAK_DIKETAHUI`/kosong | `DATA_INCOMPLETE`, tidak diranking | Klasifikasi belum ada; loader menolak nilai tak dikenal | **NOT RUN — BLOCKED (tahap 06–08)** |
-| T10-49 | Data tidak valid | Klasifikasi status | Nilai di luar rentang | `INVALID`, tidak diranking | Loader menolak file, belum ada status per record | **NOT RUN — BLOCKED (tahap 06–08)** |
-| T10-50 | Klasifikasi batas rubrik | Implementasi rubrik | Nilai batas pita | Skor sesuai rubrik eksplisit | Belum ada modul skor | **NOT RUN — BLOCKED (tahap 06–07)** |
-| T10-51 | Integrasi menu + riwayat | Menu aplikasi | Alur add/update/delete/load/save | Menu memakai Stack riwayat | Menu belum ada | **NOT RUN — BLOCKED (tahap 08)** |
+| T10-44 | Skor indikator M1-Ekonomi | Implementasi M1 | 30 record + rubrik E | Skor tiap indikator + agregasi E | Agregasi E konsisten pada 30 record | PASS |
+| T10-45 | Skor indikator M2-Prestasi | Implementasi M2 | Rubrik P | Skor P + agregasi | Agregasi P konsisten pada 30 record | PASS |
+| T10-46 | Skor indikator M2-Pemerataan | Implementasi M2 | Frekuensi wilayah + rubrik R | Kuantil wilayah + agregasi R | Kuantil 0/50/100; agregasi R konsisten | PASS |
+| T10-47 | Formula akhir `S=0.50E+0.30P+0.20R` | M1/M2 terintegrasi | E, P, R valid | S dihitung, tampil 2 desimal | `S=81.00` untuk 80/90/70; S konsisten; dua desimal | PASS |
+| T10-48 | Data tidak lengkap | Klasifikasi status | `TIDAK_DIKETAHUI`/kosong | `DATA_INCOMPLETE`, tidak diranking | Terdeteksi, `NaN`, ber-alasan, tidak diranking | PASS |
+| T10-49 | Data tidak valid | Klasifikasi status | Nilai di luar rentang | `INVALID`, tidak diranking | Terdeteksi, `NaN`, ber-alasan, tidak diranking | PASS |
+| T10-50 | Klasifikasi batas rubrik | Implementasi rubrik | Nilai batas pita | Skor sesuai rubrik eksplisit | Pendapatan/IPK/prestasi/bantuan/wilayah sesuai | PASS |
+| T10-51 | Integrasi menu + riwayat | Menu aplikasi | Alur add/update/delete/load/save | Menu memakai Stack riwayat | Alur berhasil; input salah, EOF, list kosong ditangani | PASS |
 | T10-52 | Paritas web vs C++ | Folder `web/` | Test vector sama | Hasil M1/M2/S/urutan sama | Folder `web/` belum ada | **NOT APPLICABLE (tahap 12)** |
 
 ## 4. Kesimpulan
 
-- Seluruh modul yang sudah diimplementasikan (CRUD/pointer/linked list, sorting, searching, stack, save/load, validasi file, dataset) diuji dan **PASS** dengan bukti log.
-- Pengujian M1/M2, formula akhir, klasifikasi `DATA_INCOMPLETE`/`INVALID`, dan integrasi menu **belum dapat dijalankan** karena tahap 06, 07, dan 08 belum dikerjakan. Item tersebut dicatat `NOT RUN — BLOCKED`, bukan `PASS`.
+- Seluruh modul yang sudah diimplementasikan (CRUD/pointer/linked list, sorting, searching, stack, save/load, validasi file, dataset, M1, M2, formula akhir, status, menu) diuji dan **PASS** dengan bukti log normal dan ASan/UBSan.
+- Item T10-44..T10-51 yang sebelumnya `NOT RUN` kini dijalankan melalui driver `tools/test_stage10.cpp` yang diperluas; T10-52 tetap `NOT APPLICABLE` karena folder `web/` menjadi lingkup tahap 12.
 - Tidak ada formula/bobot yang diubah pada tahap ini.
-- Defect yang ditemukan pada sesi ini hanya ada di test driver baru (logika pita terbuka), sudah diperbaiki sebelum hasil akhir; tidak ada defect aplikasi yang tersisa dari suite yang dijalankan.
+- Dua kegagalan sementara dialami pada test driver baru (logika pita terbuka dan ekspektasi output ubah), keduanya diperbaiki sebelum hasil akhir; tidak ada defect aplikasi yang tersisa dari suite yang dijalankan.
 
 ## 5. Cara mereproduksi
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_linked_list.cpp -o test_linked_list
-./test_linked_list
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/search.cpp tools/test_algorithms.cpp -o test_algorithms
-./test_algorithms
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o test_stack_filehandling
-./test_stack_filehandling
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_stage10.cpp -o test_stage10
-./test_stage10
-g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_stage10.cpp -o test_stage10_asan
-ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_stage10_asan
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_linked_list.cpp -o /tmp/opencode/stage10_test_linked_list
+/tmp/opencode/stage10_test_linked_list
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/search.cpp tools/test_algorithms.cpp -o /tmp/opencode/stage10_test_algorithms
+/tmp/opencode/stage10_test_algorithms
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o /tmp/opencode/stage10_test_stack
+/tmp/opencode/stage10_test_stack
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/search.cpp src/scoring.cpp src/menu.cpp tools/test_stage10.cpp -o /tmp/opencode/stage10_test_stage10
+/tmp/opencode/stage10_test_stage10
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_linked_list.cpp -o /tmp/opencode/stage10_test_linked_list_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage10_test_linked_list_asan
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/search.cpp tools/test_algorithms.cpp -o /tmp/opencode/stage10_test_algorithms_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage10_test_algorithms_asan
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o /tmp/opencode/stage10_test_stack_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage10_test_stack_asan
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/search.cpp src/scoring.cpp src/menu.cpp tools/test_stage10.cpp -o /tmp/opencode/stage10_test_stage10_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage10_test_stage10_asan
 ```

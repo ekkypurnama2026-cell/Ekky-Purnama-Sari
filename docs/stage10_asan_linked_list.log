@@ -1,0 +1,83 @@
+[PASS] list kosong: empty() true
+[PASS] list kosong: count 0
+[PASS] list kosong: head nullptr
+[PASS] list kosong: findById nullptr
+[PASS] list kosong: removeById false
+[PASS] list kosong: updateById false
+[PASS] list kosong: display pesan
+[PASS] satu node: insert
+[PASS] satu node: count 1
+[PASS] satu node: empty() false
+[PASS] satu node: head tidak null
+[PASS] satu node: data head
+[PASS] satu node: idExists true
+[PASS] satu node: idExists false
+[PASS] satu node: ID duplikat ditolak
+[PASS] banyak node: insert 1
+[PASS] banyak node: insert 2
+[PASS] banyak node: insert 3
+[PASS] banyak node: traversal awal
+[PASS] insertAt awal
+[PASS] insertAt awal: traversal
+[PASS] insertAt akhir
+[PASS] insertAt akhir: traversal
+[PASS] insertAt tengah
+[PASS] insertAt tengah: traversal
+[PASS] insertAt posisi negatif ditolak
+[PASS] insertAt posisi melebihi count ditolak
+[PASS] insert ID duplikat ditolak
+[PASS] insert ID nol ditolak
+[PASS] insertAt: count tetap konsisten
+[PASS] update: ID ditemukan
+[PASS] update: nama berubah
+[PASS] update: IPK berubah
+[PASS] update: ID tidak ditemukan
+[PASS] update: ID baru duplikat ditolak
+[PASS] update: ID sama tetap diterima
+[PASS] delete head
+[PASS] delete head: traversal
+[PASS] delete tengah
+[PASS] delete tengah: traversal
+[PASS] delete tail
+[PASS] delete tail: traversal
+[PASS] delete ID tidak ditemukan
+[PASS] delete: count konsisten
+[PASS] delete sisa head
+[PASS] delete sisa tail
+[PASS] delete semua: list kosong
+[PASS] delete semua: head nullptr
+[PASS] clear: list kosong
+[PASS] clear: count 0
+[PASS] clear: head nullptr
+[PASS] clear: node lama tidak ditemukan
+[PASS] move constructor: data pindah
+[PASS] move constructor: source kosong
+[PASS] move assignment: data pindah
+[PASS] move assignment: source kosong
+[PASS] load 30 record: berhasil
+[PASS] load 30 record: result success
+[PASS] load 30 record: recordsLoaded 30
+[PASS] load 30 record: tanpa error line
+[PASS] load 30 record: count 30
+[PASS] load 30 record: ID 1 ada
+[PASS] load 30 record: ID 30 ada
+[PASS] load 30 record: ID 31 tidak ada
+[PASS] load 30 record: metadata SYNTHETIC
+[PASS] load 30 record: status VALID
+[PASS] malformed: load gagal
+[PASS] malformed: result gagal
+[PASS] malformed: nomor baris 4
+[PASS] malformed: target tidak berubah
+[PASS] malformed: data lama tetap ada
+[PASS] malformed: tidak ada record parsial
+[PASS] duplikat CSV: load gagal
+[PASS] duplikat CSV: result gagal
+[PASS] duplikat CSV: nomor baris 3
+[PASS] duplikat CSV: target tetap kosong
+[PASS] file tidak ada: load gagal
+[PASS] file tidak ada: result gagal
+[PASS] file tidak ada: target tetap kosong
+
+Ringkasan: 79 PASS, 0 FAIL
+
+ASAN_TEST_EXIT=0

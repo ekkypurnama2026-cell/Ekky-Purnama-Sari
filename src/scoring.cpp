@@ -94,8 +94,11 @@ Status classifyCandidate(const Candidate& candidate, std::string& alasan) {
         appendReason(invalidReason, "Kategori aset tidak dikenal");
     }
 
-    if (candidate.bantuan_sosial == "TIDAK_DIKETAHUI") {
-        appendReason(incompleteReason, "Bantuan sosial tidak diketahui");
+    if (candidate.bantuan_sosial.empty() ||
+        candidate.bantuan_sosial == "TIDAK_DIKETAHUI") {
+        appendReason(incompleteReason, candidate.bantuan_sosial.empty()
+                                           ? "Bantuan sosial kosong"
+                                           : "Bantuan sosial tidak diketahui");
     } else if (!isBantuan(candidate.bantuan_sosial)) {
         appendReason(invalidReason, "Kategori bantuan tidak dikenal");
     }
@@ -118,19 +121,27 @@ Status classifyCandidate(const Candidate& candidate, std::string& alasan) {
         appendReason(invalidReason, "Kategori kontribusi tidak dikenal");
     }
 
-    if (candidate.generasi_pertama == "TIDAK_DIKETAHUI") {
-        appendReason(incompleteReason, "Generasi pertama tidak diketahui");
+    if (candidate.generasi_pertama.empty() ||
+        candidate.generasi_pertama == "TIDAK_DIKETAHUI") {
+        appendReason(incompleteReason, candidate.generasi_pertama.empty()
+                                           ? "Generasi pertama kosong"
+                                           : "Generasi pertama tidak diketahui");
     } else if (!isBoolean(candidate.generasi_pertama)) {
         appendReason(invalidReason, "Nilai generasi pertama tidak dikenal");
     }
 
-    if (candidate.belum_pernah_beasiswa == "TIDAK_DIKETAHUI") {
-        appendReason(incompleteReason, "Status beasiswa tidak diketahui");
+    if (candidate.belum_pernah_beasiswa.empty() ||
+        candidate.belum_pernah_beasiswa == "TIDAK_DIKETAHUI") {
+        appendReason(incompleteReason, candidate.belum_pernah_beasiswa.empty()
+                                           ? "Status beasiswa kosong"
+                                           : "Status beasiswa tidak diketahui");
     } else if (!isBelumPernah(candidate.belum_pernah_beasiswa)) {
         appendReason(invalidReason, "Nilai status beasiswa tidak dikenal");
     }
 
-    if (candidate.data_origin != "SYNTHETIC") {
+    if (candidate.data_origin.empty()) {
+        appendReason(incompleteReason, "Asal data kosong");
+    } else if (candidate.data_origin != "SYNTHETIC") {
         appendReason(invalidReason, "Data bukan SYNTHETIC");
     }
 

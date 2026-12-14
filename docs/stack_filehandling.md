@@ -1,7 +1,7 @@
 # Stack Riwayat dan File Handling — Tahap 09
 
 > **Lingkup:** Stack LIFO manual untuk riwayat/undo sederhana, save/load CSV dengan escaping, load transactional, dan penanganan error file.
-> **Status bukti:** build `PASS`, test `78 PASS / 0 FAIL`, ASan/UBSan+leak `PASS`.
+> **Status bukti:** build `PASS`, test `78 PASS / 0 FAIL`, ASan/UBSan+leak `PASS`; diverifikasi ulang dari source saat ini dengan artefak build di `/tmp/opencode`.
 
 ## 1. File implementasi
 
@@ -44,6 +44,7 @@ Urutan pop/undo: `DELETE(ID1)` -> `UPDATE(ID2)` -> `ADD(ID3)`. Ini membuktikan L
 - Menulis header tetap lalu satu baris per node linked list (traversal dari `head`).
 - Field di-escape bila mengandung koma, kutip ganda, newline, atau CR: field dibungkus kutip dan kutip ganda internal digandakan (`"` -> `""`).
 - Kegagalan buka/tulis/flush mengembalikan `SaveResult.success=false` dan pesan error.
+- Loader mem-parsing per baris, sehingga field multi-baris (newline/CR) belum didukung untuk round-trip. Dataset sintetis dan input menu tidak menghasilkan newline pada field, jadi kasus ini tidak dipakai.
 
 ## 4. Load CSV (transactional)
 
@@ -73,20 +74,20 @@ Keduanya LIFO, tetapi `HistoryStack` adalah struktur data eksplisit untuk fitur 
 Perintah:
 
 ```bash
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o test_stack_filehandling
-./test_stack_filehandling
-g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o test_stack_filehandling_asan
-ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_stack_filehandling_asan
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o /tmp/opencode/stage09_test_stack_filehandling
+/tmp/opencode/stage09_test_stack_filehandling
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o /tmp/opencode/stage09_test_stack_filehandling_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage09_test_stack_filehandling_asan
 ```
 
 Hasil aktual:
 
 | Pemeriksaan | Hasil |
 |---|---|
-| Build | PASS (`BUILD_EXIT=0`) |
+| Build | PASS (`BUILD_EXIT=0`, tanpa warning/error) |
 | Test | PASS (`78 PASS, 0 FAIL`, `TEST_EXIT=0`) |
 | Build ASan/UBSan | PASS (`ASAN_BUILD_EXIT=0`) |
-| Test ASan/UBSan + leak detection | PASS (`78 PASS, 0 FAIL`, `ASAN_TEST_EXIT=0`) |
+| Test ASan/UBSan + leak detection | PASS (`78 PASS, 0 FAIL`, `ASAN_TEST_EXIT=0`, tanpa leak/UB terlapor) |
 
 Cakupan test: push/pop/peek/isEmpty/isFull/overflow, LIFO + snapshot, round-trip save/load 30 record (identik), save list kosong, load file tidak ada/kosong/malformed/duplikat/field kurang/kutip rusak/kategori tak dikenal (data aktif tetap), escaping koma/kutip, save path invalid.
 

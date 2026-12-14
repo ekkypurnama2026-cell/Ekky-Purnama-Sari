@@ -1,0 +1,2 @@
+$ g++ -std=c++17 -Wall -Wextra -pedantic -Isrc ... tools/test_integration.cpp -o /tmp/opencode/stage08_test_integration
+BUILD_EXIT=0

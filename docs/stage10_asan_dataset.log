@@ -21,5 +21,59 @@
 [PASS] tie: ID 11 dan 12 ada
 [PASS] tie: indikator ID 11 dan 12 identik
 [PASS] tie: ID 11 dan 12 berbeda identitas
+[PASS] formula: bobot akhir berjumlah 100%
+[PASS] formula: bobot E/P/R masing-masing 100%
+[PASS] formula: S=0.50E+0.30P+0.20R menghasilkan 81.00
+[PASS] formula: batas S 0 dan 100
+[PASS] skor: dataset 30 record termuat
+[PASS] skor: seluruh record VALID
+[PASS] skor: E/P/R/S semua finite
+[PASS] skor: E/P/R/S berada pada 0..100
+[PASS] skor: agregasi konsisten dengan M1/M2
+[PASS] skor: S konsisten dengan E/P/R pada 30 record
+[PASS] skor: perhitungan ulang idempoten
+[PASS] ranking: 30 record terurut menurun
+[PASS] ranking: menampilkan urutan, komponen, dan dua desimal
+[PASS] ranking: tie ID 11/12 diurutkan oleh ID
+[PASS] searching: ID ditemukan dan tidak ditemukan
+[PASS] searching: wilayah ditemukan dan tidak ditemukan
+[PASS] rubrik: seluruh batas pita pendapatan sesuai
+[PASS] rubrik: IPK 0/2/4 menghasilkan 0/50/100
+[PASS] rubrik: batas prestasi sesuai
+[PASS] rubrik: bantuan sosial sesuai
+[PASS] rubrik: dataset 30 record termuat
+[PASS] rubrik: kuantil wilayah 0/50/100 sesuai
+[PASS] status: candidate sah VALID
+[PASS] status: bantuan tidak diketahui DATA_INCOMPLETE
+[PASS] status: generasi tidak diketahui DATA_INCOMPLETE
+[PASS] status: riwayat beasiswa tidak diketahui DATA_INCOMPLETE
+[PASS] status: pendapatan negatif INVALID
+[PASS] status: IPK di luar 0..4 INVALID
+[PASS] status: kategori tak dikenal INVALID
+[PASS] status: INVALID mengalahkan DATA_INCOMPLETE
+[PASS] status: dataset 30 record termuat
+[PASS] status: sisip record incomplete
+[PASS] status: sisip record invalid
+[PASS] status: ringkasan 30 VALID, 1 incomplete, 1 invalid
+[PASS] status: incomplete bertanda NaN dan memiliki alasan
+[PASS] status: invalid bertanda NaN dan memiliki alasan
+[PASS] status: non-VALID tidak masuk ranking
+[PASS] status: alasan pengecualian ditampilkan
+[PASS] menu: dataset awal dimuat
+[PASS] menu: hitung skor mencakup record baru
+[PASS] menu: ranking ditampilkan
+[PASS] menu: pencarian ID menemukan record baru
+[PASS] menu: ubah record berhasil
+[PASS] menu: hapus dan undo berhasil
+[PASS] menu: riwayat ditampilkan
+[PASS] menu: simpan dan muat CSV berhasil
+[PASS] menu: input salah ditolak tanpa crash
+[PASS] menu: keluar bersih
+[PASS] menu: CSV hasil menu dapat dimuat ulang
+[PASS] menu: perubahan tersimpan di CSV
+[PASS] menu: EOF keluar tanpa infinite loop
+[PASS] menu: list kosong ditangani
 
-Ringkasan: 23 PASS, 0 FAIL
+Ringkasan: 75 PASS, 0 FAIL
+
+ASAN_TEST_EXIT=0

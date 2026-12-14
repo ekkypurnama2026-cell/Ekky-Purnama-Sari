@@ -1,3 +1,4 @@
+$ /tmp/opencode/stage09_test_stack_filehandling
 [PASS] stack awal: isEmpty true
 [PASS] stack awal: isFull false
 [PASS] stack awal: size 0
@@ -78,3 +79,4 @@
 [PASS] history kosong setelah undo semua
 
 Ringkasan: 78 PASS, 0 FAIL
+TEST_EXIT=0

@@ -34,3 +34,5 @@
 [PASS] search dataset: REGION_06 memiliki 2 record
 
 Ringkasan: 34 PASS, 0 FAIL
+
+TEST_EXIT=0

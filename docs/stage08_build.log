@@ -1,0 +1,2 @@
+$ g++ -std=c++17 -Wall -Wextra -pedantic -Isrc ... src/main.cpp -o /tmp/opencode/stage08_k01
+BUILD_EXIT=0

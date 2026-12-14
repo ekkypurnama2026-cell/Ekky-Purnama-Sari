@@ -1,3 +1,4 @@
+$ /tmp/opencode/stage08_test_integration
 [PASS] bobot final berjumlah 100%
 [PASS] S manual = 81.00
 [PASS] S maksimum = 100
@@ -10,9 +11,12 @@
 [PASS] klasifikasi: prestasi tak dikenal invalid
 [PASS] klasifikasi: kondisi rumah kosong incomplete
 [PASS] klasifikasi: bantuan tidak diketahui incomplete
-[PASS] klasifikasi: bantuan kosong invalid
+[PASS] klasifikasi: bantuan kosong incomplete
 [PASS] klasifikasi: generasi tidak diketahui incomplete
+[PASS] klasifikasi: generasi kosong incomplete
 [PASS] klasifikasi: riwayat beasiswa tidak diketahui incomplete
+[PASS] klasifikasi: riwayat beasiswa kosong incomplete
+[PASS] klasifikasi: asal data kosong incomplete
 [PASS] klasifikasi: data non-synthetic invalid
 [PASS] klasifikasi: INVALID mengalahkan DATA_INCOMPLETE
 [PASS] dataset: load 30 record
@@ -29,12 +33,16 @@
 [PASS] non-valid: sisip record incomplete
 [PASS] non-valid: sisip record invalid
 [PASS] non-valid: ringkasan status tepat
+[PASS] non-valid: sisip record bantuan kosong
+[PASS] non-valid: ringkasan tetap tepat setelah field kosong
 [PASS] non-valid: status incomplete
 [PASS] non-valid: skor akhir incomplete NaN
 [PASS] non-valid: alasan incomplete tersedia
 [PASS] non-valid: status invalid
 [PASS] non-valid: skor akhir invalid NaN
 [PASS] non-valid: alasan invalid tersedia
+[PASS] non-valid: bantuan kosong incomplete
+[PASS] non-valid: bantuan kosong tidak diberi skor 0
 [PASS] non-valid: ranking hanya 30 record VALID
 [PASS] non-valid: record incomplete/invalid tidak masuk ranking
 [PASS] non-valid: alasan record di luar ranking ditampilkan
@@ -60,6 +68,7 @@
 [PASS] validasi: menu nonangka ditolak
 [PASS] validasi: input kosong ditolak
 [PASS] validasi: pilihan di luar menu ditolak
+[PASS] validasi: mode pencarian di luar menu ditolak
 [PASS] validasi: menu tetap berjalan setelah input salah
 [PASS] validasi: EOF keluar tanpa infinite loop
 [PASS] list kosong: aplikasi tetap berjalan
@@ -70,4 +79,5 @@
 [PASS] muat gagal: pesan kesalahan ditampilkan
 [PASS] muat gagal: dataset lama tetap utuh
 
-Ringkasan: 71 PASS, 0 FAIL
+Ringkasan: 79 PASS, 0 FAIL
+TEST_EXIT=0

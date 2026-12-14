@@ -78,3 +78,5 @@
 [PASS] history kosong setelah undo semua
 
 Ringkasan: 78 PASS, 0 FAIL
+
+TEST_EXIT=0

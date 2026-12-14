@@ -79,3 +79,5 @@
 [PASS] file tidak ada: target tetap kosong
 
 Ringkasan: 79 PASS, 0 FAIL
+
+TEST_EXIT=0

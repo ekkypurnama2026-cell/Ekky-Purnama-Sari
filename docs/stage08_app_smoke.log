@@ -1,0 +1,64 @@
+$ wc -l data/dataset_synthetic.csv
+31 data/dataset_synthetic.csv
+$ printf "6\n11\n" | /tmp/opencode/stage08_k01
+Dataset awal dimuat: 30 record, VALID=30.
+
+=== Menu K01 Penerima Beasiswa ===
+1. Tampil semua record
+2. Tambah record
+3. Ubah record
+4. Hapus record
+5. Hitung skor E/P/R/S
+6. Ranking
+7. Cari
+8. Riwayat/undo
+9. Simpan CSV
+10. Muat CSV
+11. Keluar
+Pilihan: Peringkat | ID | Nama | Wilayah | E | P | R | S
+1 | 1 | Calon-01 | REGION_04 | 88.00 | 100.00 | 80.00 | 90.00
+2 | 30 | Calon-30 | REGION_03 | 75.50 | 94.20 | 80.00 | 82.01
+3 | 13 | Calon-13 | REGION_05 | 80.00 | 58.10 | 100.00 | 77.43
+4 | 23 | Calon-23 | REGION_03 | 72.00 | 80.00 | 50.00 | 70.00
+5 | 7 | Calon-07 | REGION_03 | 60.50 | 75.00 | 80.00 | 68.75
+6 | 27 | Calon-27 | REGION_01 | 79.50 | 75.70 | 30.00 | 68.46
+7 | 5 | Calon-05 | REGION_04 | 79.50 | 40.00 | 80.00 | 67.75
+8 | 3 | Calon-03 | REGION_06 | 52.00 | 55.00 | 100.00 | 62.50
+9 | 28 | Calon-28 | REGION_05 | 88.00 | 32.10 | 40.00 | 61.63
+10 | 21 | Calon-21 | REGION_01 | 65.00 | 85.00 | 0.00 | 58.00
+11 | 20 | Calon-20 | REGION_01 | 64.00 | 65.00 | 30.00 | 57.50
+12 | 16 | Calon-16 | REGION_02 | 68.00 | 34.50 | 60.00 | 56.35
+13 | 2 | Calon-02 | REGION_04 | 54.50 | 77.50 | 20.00 | 54.50
+14 | 29 | Calon-29 | REGION_03 | 54.00 | 31.60 | 50.00 | 46.48
+15 | 14 | Calon-14 | REGION_01 | 46.00 | 36.70 | 60.00 | 46.01
+16 | 22 | Calon-22 | REGION_02 | 45.00 | 77.00 | 0.00 | 45.60
+17 | 25 | Calon-25 | REGION_01 | 50.50 | 64.40 | 0.00 | 44.57
+18 | 8 | Calon-08 | REGION_03 | 49.00 | 52.50 | 20.00 | 44.25
+19 | 4 | Calon-04 | REGION_02 | 49.50 | 62.50 | 0.00 | 43.50
+20 | 24 | Calon-24 | REGION_02 | 23.00 | 56.40 | 60.00 | 40.42
+21 | 19 | Calon-19 | REGION_02 | 43.00 | 62.00 | 0.00 | 40.10
+22 | 6 | Calon-06 | REGION_04 | 30.50 | 67.50 | 20.00 | 39.50
+23 | 9 | Calon-09 | REGION_02 | 28.00 | 30.00 | 60.00 | 35.00
+24 | 15 | Calon-15 | REGION_02 | 39.00 | 51.10 | 0.00 | 34.83
+25 | 11 | Calon-11 | REGION_01 | 53.50 | 26.80 | 0.00 | 34.79
+26 | 12 | Calon-12 | REGION_01 | 53.50 | 26.80 | 0.00 | 34.79
+27 | 17 | Calon-17 | REGION_01 | 47.00 | 36.30 | 0.00 | 34.39
+28 | 26 | Calon-26 | REGION_06 | 28.00 | 39.40 | 40.00 | 33.82
+29 | 18 | Calon-18 | REGION_01 | 39.00 | 21.70 | 30.00 | 32.01
+30 | 10 | Calon-10 | REGION_05 | 30.00 | 20.00 | 40.00 | 29.00
+Tidak ada record DATA_INCOMPLETE/INVALID.
+
+=== Menu K01 Penerima Beasiswa ===
+1. Tampil semua record
+2. Tambah record
+3. Ubah record
+4. Hapus record
+5. Hitung skor E/P/R/S
+6. Ranking
+7. Cari
+8. Riwayat/undo
+9. Simpan CSV
+10. Muat CSV
+11. Keluar
+Pilihan: Keluar.
+APP_SMOKE_EXIT=0

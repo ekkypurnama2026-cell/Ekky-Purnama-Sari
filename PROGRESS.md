@@ -1,7 +1,7 @@
 # PROGRESS — K01 Pengelolaan Data Penerima Beasiswa
 
-> **Terakhir diperbarui:** Tahap 07
-> **Status keseluruhan:** Tahap 01–07 dan 09 selesai (dengan bukti); tahap 10 teruji sebagian dan **BLOCKED** oleh tahap 08; tahap 08, 11–12 belum dimulai.
+> **Terakhir diperbarui:** Tahap 10
+> **Status keseluruhan:** Tahap 01–10 selesai (dengan bukti); Tahap 10 diverifikasi ulang dari source saat ini, termasuk item yang dulu BLOCKED oleh tahap 08. Tahap 11–12 belum dimulai.
 > **Model/provider:** Big Pickle via OpenCode (hanya).
 > **Status publikasi:** `PUBLISH_BLOCKED` — belum ada persetujuan eksplisit dan belum diminta.
 > **Catatan sumber:** Tidak ada workbook data dictionary terpisah di workspace; spesifikasi K01 dari Prompt 01 dipakai sebagai sumber.
@@ -17,9 +17,9 @@
 | 05 | Sorting, searching, call stack | **PASS** | `src/ranking.*`, `src/search.*`, `tools/test_algorithms.cpp`, `docs/algorithm_notes.md`; build + 34 test + ASan/UBSan lolos. |
 | 06 | Implementasi formula M1 (Ekonomi/E) | **PASS** | `src/m1.*`, `tools/test_m1.cpp`, `docs/m1_method.md`; build + 86 test + ASan/UBSan lolos; 30 record E valid. |
 | 07 | Implementasi formula M2 (Prestasi/P dan Pemerataan/R) | **PASS** | `src/m2.*`, `tools/test_m2.cpp`, `docs/m2_method.md`; build + 140 test + ASan/UBSan lolos; 30 record P/R valid; kuantil wilayah teruji. |
-| 08 | Integrasi M1/M2, skor akhir, menu | NOT STARTED | — |
-| 09 | Stack, riwayat, file handling | **PASS** | `src/history_stack.*`, save/load CSV + escaping, load transactional, `tools/test_stack_filehandling.cpp`, `docs/stack_filehandling.md`; build + 78 test + ASan/UBSan lolos. |
-| 10 | Pengujian fungsional dan algoritma | **PARTIAL / BLOCKED** | `docs/test_plan.md`, `tools/test_stage10.cpp`; 214 assert PASS. M1 dan M2 kini tersedia (tahap 06–07); formula/status/menu masih NOT RUN karena tahap 08 belum ada. |
+| 08 | Integrasi M1/M2, skor akhir, menu | **PASS** | `src/scoring.*`, `src/menu.*`, `src/main.cpp`, `tools/test_integration.cpp`, `docs/integration_menu.md`; build + 79 test + ASan/UBSan lolos; smoke 30 record VALID. |
+| 09 | Stack, riwayat, file handling | **PASS** | `src/history_stack.*`, save/load CSV + escaping, load transactional, `tools/test_stack_filehandling.cpp`, `docs/stack_filehandling.md`; diverifikasi ulang: build + 78 test normal + 78 test ASan/UBSan lolos. |
+| 10 | Pengujian fungsional dan algoritma | **PASS** | `docs/test_plan.md`, `tools/test_stage10.cpp`; 266 assert normal + 266 assert ASan/UBSan PASS, 0 FAIL. M1/M2/formula/status/menu kini teruji; T10-52 N/A (tahap 12). |
 | 11 | Validasi, statistik, sensitivitas | NOT STARTED | — |
 | 12 | Dokumentasi, demo, audit final | NOT STARTED | — |
 
@@ -418,10 +418,83 @@ ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_m2_asan
 
 ---
 
+## Tahap 08 — Integrasi M1/M2, Skor Akhir, dan Menu
+
+**Status:** PASS (untuk lingkup tahap 08)
+**Tanggal:** Tahap 08 (diselesaikan pada sesi lanjutan setelah progres partial 71 PASS tersimpan)
+**Model/provider:** Big Pickle via OpenCode (hanya)
+
+### Pekerjaan yang dilakukan
+- Membaca `08_integrasi_menu_ranking (1).md`, `00_README (3).md`, `PROJECT_SPEC.md`, `AGENTS.md`, dan `PROGRESS.md` sebelum mengubah file.
+- Memeriksa pekerjaan partial yang sudah ada: `src/scoring.*`, `src/menu.*`, `src/main.cpp`, `tools/test_integration.cpp`, serta log 71 PASS dari sesi sebelumnya. Tidak menimpa tanpa pemeriksaan.
+- Menyambungkan linked list/CRUD, M1, P/R, Selection Sort manual, Linear Search manual, Stack riwayat, save/load CSV, dan menu konsol melalui `runApplication`.
+- Mengimplementasikan klasifikasi `VALID`/`DATA_INCOMPLETE`/`INVALID` dan formula akhir K01 `S = 0.50E + 0.30P + 0.20R`; hanya `VALID` yang masuk ranking.
+- Memperbaiki konsistensi status: field kosong pada bantuan sosial, generasi pertama, riwayat beasiswa, dan asal data kini `DATA_INCOMPLETE`, bukan `INVALID`/0. `INVALID` tetap mengalahkan `DATA_INCOMPLETE`.
+- Menambah uji untuk field kosong, mode pencarian di luar menu, dan pengecualian tiga record non-VALID dari ranking beserta alasannya.
+- Menulis `docs/integration_menu.md` berisi peta integrasi, formula, status, menu, validasi, bukti uji, dan batasan simulasi.
+
+### File dibuat/diubah
+- Dibuat sebelumnya, diverifikasi dan tetap dipakai: `src/scoring.h`, `src/scoring.cpp`, `src/menu.h`, `src/menu.cpp`, `src/main.cpp`, `tools/test_integration.cpp`
+- Diubah: `src/scoring.cpp` (klasifikasi field kosong)
+- Diubah: `tools/test_integration.cpp` (uji tambahan)
+- Dibuat: `docs/integration_menu.md`, `docs/stage08_app_smoke.log`
+- Diperbarui: `docs/stage08_build.log`, `docs/stage08_test_build.log`, `docs/stage08_test.log`, `docs/stage08_asan_build.log`, `docs/stage08_asan_test.log`
+- Diubah: `PROGRESS.md`
+- Artefak build lokal di `/tmp/opencode/stage08_*`; tidak ada binary baru yang ditambahkan ke repository.
+
+### Perintah yang dijalankan
+```bash
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/search.cpp src/scoring.cpp src/menu.cpp src/main.cpp -o /tmp/opencode/stage08_k01
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/search.cpp src/scoring.cpp src/menu.cpp tools/test_integration.cpp -o /tmp/opencode/stage08_test_integration
+/tmp/opencode/stage08_test_integration
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/search.cpp src/scoring.cpp src/menu.cpp tools/test_integration.cpp -o /tmp/opencode/stage08_test_integration_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage08_test_integration_asan
+wc -l data/dataset_synthetic.csv
+printf '6\n11\n' | /tmp/opencode/stage08_k01
+```
+
+### Hasil aktual
+- Build aplikasi: **PASS** (`BUILD_EXIT=0`, tanpa warning/error dengan `-Wall -Wextra -pedantic`).
+- Build test integrasi: **PASS** (`BUILD_EXIT=0`).
+- Test integrasi normal: **PASS** (`TEST_EXIT=0`, `79 PASS, 0 FAIL`).
+- Build ASan/UBSan: **PASS** (`ASAN_BUILD_EXIT=0`).
+- Test ASan/UBSan + leak detection: **PASS** (`ASAN_TEST_EXIT=0`, `79 PASS, 0 FAIL`; tanpa leak, dangling pointer, double free, atau UB terlapor).
+- Smoke aplikasi dengan dataset 30 record: **PASS** (`APP_SMOKE_EXIT=0`); `wc -l` = 31 baris (1 header + 30 record); initial load `30 record, VALID=30`; ranking berisi 30 record; keluar bersih.
+- Contoh peringkat teratas: ID 1 `S=90.00`, ID 30 `S=82.01`, ID 13 `S=77.43`. Tie ID 11/12 tetap diurutkan menurut ID.
+- Formula, bobot, skor komponen, urutan, status, dan alasan pengecualian divalidasi oleh test integrasi.
+
+### Masalah yang ditemukan dan diperbaiki
+- Sesi sebelumnya berhenti dengan progres partial `71 PASS` sebelum batas sesi/inferensi; pekerjaan disimpan lokal dan dilanjutkan hanya setelah pengguna meminta tahap 08 lagi. Tidak ada provider/model pengganti.
+- `classifyCandidate` awalnya menganggap bantuan sosial, generasi pertama, riwayat beasiswa, dan asal data yang kosong sebagai `INVALID`, bertentangan dengan aturan "data kosong = DATA_INCOMPLETE". Diperbaiki; test lama yang mengharapkan `INVALID` disesuaikan dan ditambah uji field kosong.
+- Log build tahap 08 dari sesi partial berisi 0 baris; log diisi ulang dari eksekusi nyata pada sesi ini.
+
+### Masalah / batasan
+1. Item yang dulu `NOT RUN — BLOCKED` pada `docs/test_plan.md` (T10-44..T10-51) belum dicentang ulang karena Tahap 10 tidak dikerjakan pada sesi ini.
+2. Kapasitas riwayat tetap 100 entri; overflow ditolak dengan pesan.
+3. Undo hanya membatalkan satu aksi terakhir bersnapshot.
+4. Asumsi terbuka `PROJECT_SPEC.md` (metode pita pendapatan, batas kuantil wilayah, toleransi tie) belum mendapat persetujuan dosen tertulis; implementasi mengikuti aturan deterministik yang sudah didokumentasikan.
+5. Tidak ada klaim kebijakan resmi, fairness, diagnosis, atau validitas empiris.
+
+### Acceptance criteria tahap 08
+- [x] Linked list, CRUD, M1, P/R, sorting, searching, dan menu terintegrasi.
+- [x] Skor akhir memakai `S = 0.50E + 0.30P + 0.20R` K01, bukan formula kelompok lain.
+- [x] Hanya record `VALID` yang dihitung dan masuk ranking.
+- [x] Skor komponen, skor akhir, urutan, dan alasan pengecualian ditampilkan.
+- [x] Menu tambah, tampil, ubah, hapus, hitung, ranking, cari, riwayat, simpan, muat, keluar tersedia.
+- [x] Input nonangka, pilihan di luar menu, string kosong, EOF, dan list kosong ditangani.
+- [x] Uji end-to-end dengan 30 record dijalankan dan lolos.
+- [x] `docs/integration_menu.md` dan log bukti dibuat/diperbarui.
+- [ ] Persetujuan dosen atas asumsi terbuka — menunggu keputusan.
+
+### Langkah berikutnya
+- Menunggu instruksi eksplisit pengguna untuk Tahap 09/10. Jangan lanjut otomatis.
+
+---
+
 ## Tahap 09 — Stack, Riwayat, dan File Handling
 
 **Status:** PASS (untuk lingkup tahap 09)
-**Tanggal:** Tahap 09
+**Tanggal:** Tahap 09 (diverifikasi ulang pada sesi lanjutan setelah proses sebelumnya terpotong)
 
 ### Pekerjaan yang dilakukan
 - Membaca `09_stack_filehandling (1).md`, `PROJECT_SPEC.md`, `AGENTS.md`, dan desain terkait.
@@ -430,7 +503,9 @@ ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_m2_asan
 - Menambah `saveCandidatesToCsv` dengan escaping CSV (koma/kutip/newline) dan pengecekan error tulis.
 - Memperkuat `loadCandidatesFromCsv`: parser CSV mendukung kutip/escaped quote, tetap transactional (data aktif hanya diganti jika semua valid), melaporkan nomor baris/pesan untuk file tidak ada/kosong/header salah/baris kosong/field kurang/format/rentang/kategori/ID duplikat.
 - Menulis `tools/test_stack_filehandling.cpp` dan dokumentasi `docs/stack_filehandling.md` (termasuk perbedaan Stack data aplikasi vs Call Stack runtime).
-- Re-verifikasi sesi ini: log test lama pada commit sebelumnya masih menunjukkan `66 PASS` (belum memuat test escaping), sehingga seluruh build/test dijalankan ulang. Ditambahkan test kutip rusak dan kategori tak dikenal; hasil aktual kini `78 PASS, 0 FAIL` dan log diperbarui.
+- Re-verifikasi sesi sebelumnya: log test lama pada commit sebelumnya masih menunjukkan `66 PASS` (belum memuat test escaping), sehingga seluruh build/test dijalankan ulang. Ditambahkan test kutip rusak dan kategori tak dikenal; hasil aktual kini `78 PASS, 0 FAIL` dan log diperbarui.
+- Sesi lanjutan ini: proses sebelumnya terpotong setelah build/test normal; log ASan/UBSan masih kosong/lama. Seluruh build dan test normal dijalankan ulang dari source saat ini, lalu build/test ASan/UBSan dijalankan sampai selesai. Log `docs/stage09_*.log` kini memuat perintah dan exit code aktual.
+- Audit ulang menemukan satu ketidaksesuaian dokumentasi: penulisan field newline/CR memang di-escape, tetapi loader bekerja per baris sehingga round-trip multi-baris belum didukung. Batasan ini dicatat di `docs/stack_filehandling.md`; tidak dipakai dataset/menu.
 
 ### File dibuat/diubah
 - Dibuat: `src/history_stack.h`, `src/history_stack.cpp`
@@ -439,88 +514,104 @@ ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_m2_asan
 - Dibuat: `docs/stage09_build.log`, `docs/stage09_test.log`, `docs/stage09_asan_build.log`, `docs/stage09_asan_test.log`
 - Diubah: `src/csv_loader.h`, `src/csv_loader.cpp` (save + parser/escaping + SaveResult)
 - Diubah: `PROGRESS.md`
-- Artefak build lokal (tidak di-commit): `test_stack_filehandling`, `test_stack_filehandling_asan`
+- Artefak build lokal (tidak di-commit): `/tmp/opencode/stage09_test_stack_filehandling`, `/tmp/opencode/stage09_test_stack_filehandling_asan`
 
 ### Perintah yang dijalankan
 ```bash
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o test_stack_filehandling
-./test_stack_filehandling
-g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o test_stack_filehandling_asan
-ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_stack_filehandling_asan
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o /tmp/opencode/stage09_test_stack_filehandling
+/tmp/opencode/stage09_test_stack_filehandling
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o /tmp/opencode/stage09_test_stack_filehandling_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage09_test_stack_filehandling_asan
 ```
 
 ### Hasil aktual
-- Build: **PASS** (`BUILD_EXIT=0`, tanpa warning/error).
-- Test: **PASS** (`TEST_EXIT=0`, `78 PASS, 0 FAIL`).
+- Build normal (source saat ini): **PASS** (`BUILD_EXIT=0`, tanpa warning/error).
+- Test normal (source saat ini): **PASS** (`TEST_EXIT=0`, `78 PASS, 0 FAIL`).
 - Build ASan/UBSan: **PASS** (`ASAN_BUILD_EXIT=0`).
-- Test ASan/UBSan + leak detection: **PASS** (`ASAN_TEST_EXIT=0`, `78 PASS, 0 FAIL`; tidak ada leak/UB terlapor).
+- Test ASan/UBSan + leak detection: **PASS** (`ASAN_TEST_EXIT=0`, `78 PASS, 0 FAIL`; tidak ada leak, dangling pointer, double free, atau UB terlapor).
 - Stack: push/pop/peek/isEmpty/isFull/overflow **PASS**; urutan LIFO terbukti (`DELETE` -> `UPDATE` -> `ADD`).
 - Save/load: round-trip 30 record identik (isi + urutan ID) **PASS**; escaping koma/kutip **PASS**.
 - Error handling: file tidak ada/kosong/malformed/duplikat/field kurang/kutip rusak/kategori tak dikenal ditolak dengan nomor baris; data aktif tidak berubah (transactional) **PASS**.
 
 ### Masalah / batasan
 - Load menolak file hanya-header (tanpa record) sebagai error baris 2; save list kosong menghasilkan header saja (konsisten dengan "tanpa record data").
-- Stack riwayat saat ini diuji sebagai modul; integrasi ke menu aplikasi penuh menunggu tahap 08 (menu).
-- Belum ada perhitungan skor E/P/R/final dan menu console lengkap (tahap 06–08).
-- Artefak build lokal tidak di-commit.
+- Stack riwayat kini juga dipakai menu aplikasi tahap 08 (`src/menu.cpp`) untuk riwayat dan undo aksi bersnapshot; pengujian tahap 09 tetap menguji Stack secara modular.
+- Loader mem-parsing per baris: field dengan newline/CR ditulis ter-escape oleh save, tetapi round-trip multi-baris belum didukung. Dataset/menu tidak memakai kasus ini.
+- Tahap 10 belum dijalankan ulang setelah tahap 08; item yang dulu `NOT RUN` belum dicentang pada sesi ini.
+- Artefak build lokal di `/tmp/opencode` tidak di-commit.
 
 ### Langkah berikutnya
-- Menunggu instruksi eksplisit pengguna untuk tahap berikutnya. Jangan lanjut otomatis.
+- Menunggu instruksi eksplisit pengguna untuk tahap 10. Jangan lanjut otomatis.
 
 ---
 
 ## Tahap 10 — Pengujian Fungsional dan Algoritma
 
-**Status:** PARTIAL / BLOCKED (modul yang ada PASS; M1/M2/formula/status belum dapat diuji)
-**Tanggal:** Tahap 10
+**Status:** PASS (untuk lingkup tahap 10)
+**Tanggal:** Tahap 10 (diverifikasi ulang setelah tahap 08 dan 09 tersedia)
 
 ### Pekerjaan yang dilakukan
-- Membaca `10_pengujian (1).md`, `PROJECT_SPEC.md`, `AGENTS.md`, source tahap 03–05/09, dan dokumentasi data.
-- Membuat `tools/test_stage10.cpp` untuk memverifikasi dataset: 30 record, ID unik 1..30, nama/wilayah, frekuensi wilayah, rentang tanggungan/IPK, seluruh kategori, metadata sintetis, enam pita dan nilai batas pendapatan, serta pasangan tie ID 11/12.
-- Membuat `docs/test_plan.md`: test plan ber-ID (T10-01..T10-52) dengan tujuan, prasyarat, input, expected, actual, dan status.
-- Menjalankan clean build empat binary uji dan seluruh suite; menyimpan log ringkas.
-- Menandai pengujian M1/M2/formula/status/menu sebagai `NOT RUN — BLOCKED` karena tahap 06–08 belum diimplementasikan. Tidak mengarang PASS dan tidak mengubah formula/bobot.
+- Membaca `10_pengujian (1).md`, `PROJECT_SPEC.md`, `AGENTS.md`, `docs/test_plan.md`, dan source terkait sebelum mengubah file.
+- Mengaudit test plan lama: 214 assert PASS, tetapi T10-44..T10-51 masih `NOT RUN — BLOCKED` oleh tahap 06–08; log ASan build kosong; log dataset baru 23 assert.
+- Memperluas `tools/test_stage10.cpp` dari 23 assert dataset menjadi 75 assert: bobot dan `S=0.50E+0.30P+0.20R`, konsistensi E/P/R dengan M1/M2, batas rubrik pendapatan/IPK/prestasi/bantuan/wilayah, klasifikasi `VALID`/`DATA_INCOMPLETE`/`INVALID`, pengecualian non-`VALID` dari ranking, tie ID 11/12, searching, serta alur menu tambah/ubah/hapus/undo/simpan/muat/validasi/EOF/list kosong.
+- Menjalankan ulang clean build empat binary uji normal dan empat binary uji ASan/UBSan dari source saat ini; artefak ditulis ke `/tmp/opencode` agar binary ter-track di root repo tidak berubah.
+- Menjalankan seluruh suite normal dan ASan/UBSan dengan `ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1`; log ringkas ditulis ulang dengan exit code aktual.
+- Memperbarui `docs/test_plan.md`: status akhir, ringkasan delapan suite, baris T10-44..T10-51 menjadi PASS, serta perintah reproduksi memakai `/tmp/opencode`.
+- Tidak mengubah rumus, bobot, dataset, atau source aplikasi pada tahap ini; perubahan hanya test driver, test plan, log, dan `PROGRESS.md`.
 
 ### File dibuat/diubah
-- Dibuat: `tools/test_stage10.cpp`
-- Dibuat: `docs/test_plan.md`
-- Dibuat: `docs/stage10_build.log`, `docs/stage10_test_linked_list.log`, `docs/stage10_test_algorithms.log`, `docs/stage10_test_stack.log`, `docs/stage10_test_dataset.log`, `docs/stage10_asan_build.log`, `docs/stage10_asan_dataset.log`
+- Diubah: `tools/test_stage10.cpp` (diperluas menjadi 649 baris assertion dan helper; total 75 assert pada driver ini)
+- Diubah: `docs/test_plan.md`
+- Diubah: `docs/stage10_build.log`, `docs/stage10_asan_build.log`
+- Diubah: `docs/stage10_test_linked_list.log`, `docs/stage10_test_algorithms.log`, `docs/stage10_test_stack.log`, `docs/stage10_test_dataset.log`
+- Diubah: `docs/stage10_asan_dataset.log`
+- Dibuat: `docs/stage10_asan_linked_list.log`, `docs/stage10_asan_algorithms.log`, `docs/stage10_asan_stack.log`
 - Diubah: `PROGRESS.md`
-- Artefak build lokal (tidak di-commit): `test_stage10`, `test_stage10_asan`, dan binary suite lain yang ter-rebuild
+- Artefak build lokal (tidak di-commit): `/tmp/opencode/stage10_test_linked_list`, `/tmp/opencode/stage10_test_algorithms`, `/tmp/opencode/stage10_test_stack`, `/tmp/opencode/stage10_test_stage10`, serta empat varian `_asan`
 
 ### Perintah yang dijalankan
 ```bash
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_linked_list.cpp -o test_linked_list
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/search.cpp tools/test_algorithms.cpp -o test_algorithms
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o test_stack_filehandling
-g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_stage10.cpp -o test_stage10
-./test_linked_list
-./test_algorithms
-./test_stack_filehandling
-./test_stage10
-g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_stage10.cpp -o test_stage10_asan
-ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 ./test_stage10_asan
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_linked_list.cpp -o /tmp/opencode/stage10_test_linked_list
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/search.cpp tools/test_algorithms.cpp -o /tmp/opencode/stage10_test_algorithms
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o /tmp/opencode/stage10_test_stack
+g++ -std=c++17 -Wall -Wextra -pedantic -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/search.cpp src/scoring.cpp src/menu.cpp tools/test_stage10.cpp -o /tmp/opencode/stage10_test_stage10
+/tmp/opencode/stage10_test_linked_list
+/tmp/opencode/stage10_test_algorithms
+/tmp/opencode/stage10_test_stack
+/tmp/opencode/stage10_test_stage10
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp tools/test_linked_list.cpp -o /tmp/opencode/stage10_test_linked_list_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage10_test_linked_list_asan
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/ranking.cpp src/search.cpp tools/test_algorithms.cpp -o /tmp/opencode/stage10_test_algorithms_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage10_test_algorithms_asan
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp tools/test_stack_filehandling.cpp -o /tmp/opencode/stage10_test_stack_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage10_test_stack_asan
+g++ -std=c++17 -Wall -Wextra -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer -g -Isrc src/linked_list.cpp src/csv_loader.cpp src/history_stack.cpp src/m1.cpp src/m2.cpp src/ranking.cpp src/search.cpp src/scoring.cpp src/menu.cpp tools/test_stage10.cpp -o /tmp/opencode/stage10_test_stage10_asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=print_stacktrace=1 /tmp/opencode/stage10_test_stage10_asan
 ```
 
 ### Hasil aktual
-- Clean build: **PASS** (`BUILD_EXIT=0`, tanpa warning/error).
-- Linked list/CRUD/load: **PASS** (`79 PASS, 0 FAIL`).
-- Sorting/searching/ranking: **PASS** (`34 PASS, 0 FAIL`).
-- Stack/save-load: **PASS** (`78 PASS, 0 FAIL`).
-- Dataset/batas/tie: **PASS** (`23 PASS, 0 FAIL`).
-- Dataset ASan/UBSan/leak: **PASS** (`23 PASS, 0 FAIL`, tanpa leak/UB).
-- Total assert dijalankan: **214 PASS, 0 FAIL**.
-- M1/M2/formula akhir/status data tidak lengkap-tidak valid/menu: **NOT RUN — BLOCKED** (tahap 06–08 belum ada).
-- Paritas web: **NOT APPLICABLE** (`web/` belum ada).
+- Build normal: **PASS** (`LINKED_LIST_BUILD_EXIT=0`, `ALGORITHMS_BUILD_EXIT=0`, `STACK_BUILD_EXIT=0`, `STAGE10_BUILD_EXIT=0`; tanpa warning/error).
+- Build ASan/UBSan: **PASS** (`LINKED_LIST_ASAN_BUILD_EXIT=0`, `ALGORITHMS_ASAN_BUILD_EXIT=0`, `STACK_ASAN_BUILD_EXIT=0`, `STAGE10_ASAN_BUILD_EXIT=0`; tanpa warning/error).
+- Linked list/CRUD/load: **PASS** (`79 PASS, 0 FAIL`, `TEST_EXIT=0`).
+- Sorting/searching/ranking: **PASS** (`34 PASS, 0 FAIL`, `TEST_EXIT=0`).
+- Stack/save-load: **PASS** (`78 PASS, 0 FAIL`, `TEST_EXIT=0`).
+- Dataset + M1/M2/formula/status/menu: **PASS** (`75 PASS, 0 FAIL`, `TEST_EXIT=0`).
+- Keempat suite ASan/UBSan + leak detection: **PASS** (`79`, `34`, `78`, `75` PASS; 0 FAIL; seluruh `ASAN_TEST_EXIT=0`; tidak ada leak, dangling pointer, double free, atau UB terlapor).
+- Total assert: **266 PASS normal, 266 PASS ASan/UBSan, 0 FAIL**.
+- T10-44..T10-51: **PASS** (sebelumnya `NOT RUN — BLOCKED`).
+- T10-52 paritas web: **NOT APPLICABLE** (`web/` belum ada; lingkup tahap 12).
+- `git diff --check`: **PASS**; tidak ada commit.
 
 ### Defect yang ditemukan dan diperbaiki
-- Test driver baru sempat gagal pada pita `>4.000.000` karena logika batas atas pada tes salah (bukan defect aplikasi). Helper diperbaiki, lalu rebuild dan seluruh suite menjadi PASS.
+- Test driver baru sempat gagal pada pita `>4.000.000` karena logika batas atas pada tes salah (bukan defect aplikasi); helper diperbaiki sebelum hasil akhir.
+- Test driver baru sempat gagal karena ekspektasi nama hasil ubah dicari di output menu; aplikasi memang tidak mencetak detail tersebut. Ekspektasi diubah menjadi pengecekan `Record diubah.`, `UBAH - ID 31`, dan nama pada CSV hasil simpan (bukan defect aplikasi).
+- Build ASan sempat memakai flag `-extra` sehingga linker memberi warning entry symbol; perintah dibetulkan ke `-Wextra` dan seluruh build ASan dijalankan ulang bersih.
 
 ### Masalah / batasan
-1. Tahap 10 tidak dapat lengkap tanpa implementasi tahap 06 (M1), 07 (P dan R), serta 08 (formula akhir, menu, klasifikasi status).
-2. Klasifikasi status `DATA_INCOMPLETE`/`INVALID` belum ada; loader saat ini menolak seluruh file jika ada nilai di luar rentang/kategori tak dikenal.
-3. Urutan tahap terlewati (06–08 lalu 10) atas instruksi pengguna; tidak ada implementasi 06–08 yang dikerjakan pada tahap ini.
-4. Artefak build lokal tidak di-commit.
+1. Klasifikasi status diuji lewat konstruksi record di test driver; loader CSV tetap menolak baris dengan nilai di luar rentang/kategori tak dikenal (perilaku tahap 04/09).
+2. Paritas web tidak diuji karena `web/` belum ada; akan menjadi lingkup tahap 12.
+3. Hasil pengujian membuktikan konsistensi implementasi terhadap spesifikasi dan rubrik simulasi, bukan validitas empiris, diagnosis, atau rekomendasi nyata.
+4. Artefak build lokal di `/tmp/opencode` tidak di-commit.
 
 ### Langkah berikutnya
-- Pengguna perlu memutuskan: kerjakan tahap 06–08 terlebih dahulu, lalu ulangi item T10-44..T10-51. Jangan lanjut otomatis.
+- Menunggu instruksi eksplisit pengguna untuk Tahap 11. Jangan lanjut otomatis.

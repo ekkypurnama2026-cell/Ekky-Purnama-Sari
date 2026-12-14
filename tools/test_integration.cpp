@@ -140,8 +140,9 @@ void testClassification(TestState& state) {
 
     candidate = makeValidCandidate();
     candidate.bantuan_sosial.clear();
-    check(state, classifyCandidate(candidate, alasan) == Status::INVALID,
-          "klasifikasi: bantuan kosong invalid");
+    check(state, classifyCandidate(candidate, alasan) == Status::DATA_INCOMPLETE &&
+                     contains(alasan, "Bantuan sosial kosong"),
+          "klasifikasi: bantuan kosong incomplete");
 
     candidate = makeValidCandidate();
     candidate.generasi_pertama = "TIDAK_DIKETAHUI";
@@ -149,9 +150,24 @@ void testClassification(TestState& state) {
           "klasifikasi: generasi tidak diketahui incomplete");
 
     candidate = makeValidCandidate();
+    candidate.generasi_pertama.clear();
+    check(state, classifyCandidate(candidate, alasan) == Status::DATA_INCOMPLETE,
+          "klasifikasi: generasi kosong incomplete");
+
+    candidate = makeValidCandidate();
     candidate.belum_pernah_beasiswa = "TIDAK_DIKETAHUI";
     check(state, classifyCandidate(candidate, alasan) == Status::DATA_INCOMPLETE,
           "klasifikasi: riwayat beasiswa tidak diketahui incomplete");
+
+    candidate = makeValidCandidate();
+    candidate.belum_pernah_beasiswa.clear();
+    check(state, classifyCandidate(candidate, alasan) == Status::DATA_INCOMPLETE,
+          "klasifikasi: riwayat beasiswa kosong incomplete");
+
+    candidate = makeValidCandidate();
+    candidate.data_origin.clear();
+    check(state, classifyCandidate(candidate, alasan) == Status::DATA_INCOMPLETE,
+          "klasifikasi: asal data kosong incomplete");
 
     candidate = makeValidCandidate();
     candidate.data_origin = "REAL";
@@ -263,8 +279,22 @@ void testNonValidExcluded(TestState& state) {
                      summary.invalid == 1,
           "non-valid: ringkasan status tepat");
 
+    Candidate emptyField = makeValidCandidate();
+    emptyField.id = 33;
+    emptyField.nama = "Empty-33";
+    emptyField.wilayah = "REGION_06";
+    emptyField.bantuan_sosial.clear();
+    resetScores(emptyField);
+    check(state, list.insert(emptyField), "non-valid: sisip record bantuan kosong");
+
+    const ScoreSummary emptySummary = computeScores(list);
+    check(state, emptySummary.total == 33 && emptySummary.valid == 30 &&
+                     emptySummary.incomplete == 2 && emptySummary.invalid == 1,
+          "non-valid: ringkasan tetap tepat setelah field kosong");
+
     const Node* incompleteNode = list.findById(31);
     const Node* invalidNode = list.findById(32);
+    const Node* emptyNode = list.findById(33);
     check(state, incompleteNode != nullptr && incompleteNode->data.status == Status::DATA_INCOMPLETE,
           "non-valid: status incomplete");
     check(state, incompleteNode != nullptr && std::isnan(incompleteNode->data.skor_akhir),
@@ -278,16 +308,21 @@ void testNonValidExcluded(TestState& state) {
           "non-valid: skor akhir invalid NaN");
     check(state, invalidNode != nullptr && !invalidNode->data.alasan_status.empty(),
           "non-valid: alasan invalid tersedia");
+    check(state, emptyNode != nullptr && emptyNode->data.status == Status::DATA_INCOMPLETE,
+          "non-valid: bantuan kosong incomplete");
+    check(state, emptyNode != nullptr && std::isnan(emptyNode->data.skor_akhir),
+          "non-valid: bantuan kosong tidak diberi skor 0");
 
     const std::vector<Candidate> ranking = buildRanking(list);
     check(state, ranking.size() == 30, "non-valid: ranking hanya 30 record VALID");
-    check(state, !hasId(ranking, 31) && !hasId(ranking, 32),
+    check(state, !hasId(ranking, 31) && !hasId(ranking, 32) && !hasId(ranking, 33),
           "non-valid: record incomplete/invalid tidak masuk ranking");
 
     std::ostringstream out;
     displayExcluded(list, out);
     check(state, contains(out.str(), "DATA_INCOMPLETE") && contains(out.str(), "INVALID") &&
                      contains(out.str(), "Bantuan sosial tidak diketahui") &&
+                     contains(out.str(), "Bantuan sosial kosong") &&
                      contains(out.str(), "Pendapatan negatif"),
           "non-valid: alasan record di luar ranking ditampilkan");
 }
@@ -372,6 +407,7 @@ void testMenuValidationAndEmpty(TestState& state) {
         "abc\n"
         "\n"
         "99\n"
+        "7\n3\n"
         "1\n"
         "11\n",
         "data/dataset_synthetic.csv");
@@ -381,6 +417,8 @@ void testMenuValidationAndEmpty(TestState& state) {
           "validasi: input kosong ditolak");
     check(state, contains(invalidOutput, "Pilihan di luar menu."),
           "validasi: pilihan di luar menu ditolak");
+    check(state, contains(invalidOutput, "Pilihan pencarian tidak valid."),
+          "validasi: mode pencarian di luar menu ditolak");
     check(state, contains(invalidOutput, "ID | Nama | Wilayah"),
           "validasi: menu tetap berjalan setelah input salah");
 
